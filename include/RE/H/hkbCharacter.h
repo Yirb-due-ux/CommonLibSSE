@@ -43,12 +43,14 @@ namespace RE
 		hkRefVariant                world;                      // 78
 		hkRefVariant                eventQueue;                 // 80
 		hkQsTransform*              worldFromModel;             // 88
-		const void**                poseLocal;                  // 90 - hkSimpleArray<hkRefVariant>
+		hkQsTransform*              poseLocal;                  // 90 - SE 9FC0C0 allocates numPoseLocal transforms
 		std::int32_t                numPoseLocal;               // 98
 		bool                        deleteWorldFromModel;       // 9C
 		bool                        deletePoseLocal;            // 9D
 		std::uint16_t               pad9E;                      // 9E
 	};
 	static_assert(offsetof(hkbCharacter, worldFromModel) == 0x88);
+	static_assert(offsetof(hkbCharacter, poseLocal) == 0x90);
+	static_assert(offsetof(hkbCharacter, numPoseLocal) == 0x98);
 	static_assert(sizeof(hkbCharacter) == 0xA0);
 }
