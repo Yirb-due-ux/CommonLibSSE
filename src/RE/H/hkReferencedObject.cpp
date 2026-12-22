@@ -13,9 +13,15 @@ namespace RE
 		return nullptr;
 	}
 
-	void hkReferencedObject::CalcContentStatistics(hkStatisticsCollector*, const hkClass*) const
+	void hkReferencedObject::CalcContentStatistics(hkStatisticsCollector* a_collector, const hkClass* a_class) const
 	{
-		return;
+#ifndef SKYRIM_SUPPORT_AE
+		static REL::Relocation<decltype(&hkReferencedObject::CalcContentStatistics)> collect{ REL::ID(56617) };  // CalcContentStatistics, SE 9C6CC0
+		collect(this, a_collector, a_class);
+#else
+		(void)a_collector;
+		(void)a_class;
+#endif
 	}
 
 	void hkReferencedObject::AddReference() const

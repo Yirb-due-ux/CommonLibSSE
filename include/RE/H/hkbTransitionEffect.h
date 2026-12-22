@@ -26,6 +26,11 @@ namespace RE
 			kIgnoreToGenerator = 3
 		};
 
+#ifndef SKYRIM_SUPPORT_AE
+		hkbTransitionEffect() noexcept;
+		hkbTransitionEffect(const hkbTransitionEffect& a_source) noexcept;
+		hkbTransitionEffect& operator=(const hkbTransitionEffect&) = delete;
+#endif
 		~hkbTransitionEffect() override;  // 00
 
 		// override (hkbNode)

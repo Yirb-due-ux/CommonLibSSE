@@ -65,9 +65,29 @@ namespace RE
 		};
 
 #ifndef SKYRIM_SUPPORT_AE
+		// A3F9D0 makes a 0x90 native clone. For a derived clone the caller must
+		// construct the complete type once and publish its size only afterwards.
+		template <class T>
+		[[nodiscard]] T* CreateClone() const noexcept
+		{
+			static_assert(std::is_final_v<T> && std::is_base_of_v<hkbBlendingTransitionEffect, T>);
+			static_assert(std::is_nothrow_constructible_v<T, const hkbBlendingTransitionEffect&>);
+			static_assert(alignof(T) <= 16 && sizeof(T) < kMemSize);
+			auto* block = AllocateClone(sizeof(T));
+			if (!block)
+				return nullptr;
+			auto* result = std::construct_at(static_cast<T*>(block), *this);
+			result->memSizeAndFlags = static_cast<std::uint16_t>(sizeof(T));
+			return result;
+		}
+
+		static void* operator new(std::size_t) = delete;
+		static void  operator delete(void* a_object, std::size_t a_size) noexcept;
+
+		// Raw storage only. Do not call this on a live C++ base subobject.
 		static hkbBlendingTransitionEffect* CopyConstruct(void* a_storage, const hkbNode* a_source)
 		{
-			static REL::Relocation<decltype(&hkbBlendingTransitionEffect::CopyConstruct)> func{ REL::ID(59273) };
+			static REL::Relocation<decltype(&hkbBlendingTransitionEffect::CopyConstruct)> func{ REL::ID(59273) };  // CopyConstruct, SE A3F690
 			return func(a_storage, a_source);
 		}
 #endif
@@ -79,12 +99,26 @@ namespace RE
 			kCapDurationAtEndOfFromGenerator = 2
 		};
 
+#ifndef SKYRIM_SUPPORT_AE
+		hkbBlendingTransitionEffect() noexcept;
+		hkbBlendingTransitionEffect(const hkbBlendingTransitionEffect& a_source) noexcept;
+		hkbBlendingTransitionEffect& operator=(const hkbBlendingTransitionEffect&) = delete;
+#endif
 		~hkbBlendingTransitionEffect() override;  // 00
+
+		// override (hkReferencedObject)
+		const hkClass* GetClassType() const override;  // 01
 
 		// override (hkbNode)
 		void Activate(const hkbContext& a_context) override;                  // 04
 		void Update(const hkbContext& a_context, float a_timestep) override;  // 05
 		void Deactivate(const hkbContext& a_context) override;                // 07
+
+		void                GetChildren(GetChildrenFlags a_flags, ChildrenInfo& a_children) override;  // 09
+		hkbNode*            CloneNode(hkbBehaviorGraph& a_graph) const override;                       // 0C
+		hkReferencedObject* CreateInternalState() override;                                            // 0D
+		void                GetInternalState(hkReferencedObject& a_state) const override;              // 0E
+		void                SetInternalState(const hkReferencedObject& a_state) override;              // 10
 
 		// override (hkbGenerator)
 		void Generate(
@@ -110,6 +144,12 @@ namespace RE
 		virtual float                       GetTransitionDuration(void) const;                            // 25
 		virtual bool                        IsFirstFrame(void) const;                                     // 26
 
+#ifndef SKYRIM_SUPPORT_AE
+	private:
+		static void* AllocateClone(std::size_t a_size) noexcept;
+
+	public:
+#endif
 		// members
 		float                                                     duration;                              // 50 - Duration of the transition.
 		float                                                     toGeneratorStartTimeFraction;          // 54 - Initial local-time fraction of the to-generator.
@@ -130,6 +170,8 @@ namespace RE
 	static_assert(offsetof(hkbBlendingTransitionEffect, flags) == 0x58);
 	static_assert(offsetof(hkbBlendingTransitionEffect, blendCurve) == 0x5B);
 	static_assert(offsetof(hkbBlendingTransitionEffect, fromGenerator) == 0x60);
+	static_assert(offsetof(hkbBlendingTransitionEffect, characterPoseAtBeginningOfTransition) == 0x70);
+	static_assert(offsetof(hkbBlendingTransitionEffect, applySelfTransition) == 0x88);
 	static_assert(offsetof(hkbBlendingTransitionEffect, timeRemaining) == 0x80);
 	static_assert(offsetof(hkbBlendingTransitionEffect, timeInTransition) == 0x84);
 	static_assert(sizeof(hkbBlendingTransitionEffect) == 0x90);

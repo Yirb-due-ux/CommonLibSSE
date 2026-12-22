@@ -13,6 +13,11 @@ namespace RE
 		inline static constexpr auto RTTI = RTTI_hkbGenerator;
 		inline static constexpr auto VTABLE = VTABLE_hkbGenerator;
 
+#ifndef SKYRIM_SUPPORT_AE
+		hkbGenerator() noexcept = default;
+		hkbGenerator(const hkbGenerator&) noexcept = default;
+		hkbGenerator& operator=(const hkbGenerator&) = delete;
+#endif
 		~hkbGenerator() override;  // 00
 
 		// override (hkbNode)
@@ -27,7 +32,7 @@ namespace RE
 		virtual bool CanRecycleOutput(void) const;                                  // 18 - { return false; }
 		virtual void UpdateSync(const hkbContext& a_context, hkbNodeInfo& a_info);  // 19
 		virtual void SetLocalTime(float a_time);                                    // 1A
-		virtual void StartEcho(void);                                               // 1B
+		virtual void StartEcho(float a_duration);                                   // 1B
 	};
 	static_assert(sizeof(hkbGenerator) == 0x48);
 }

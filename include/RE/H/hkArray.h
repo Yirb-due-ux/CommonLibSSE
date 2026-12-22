@@ -97,6 +97,18 @@ namespace RE
 			return _size;
 		}
 
+		// For owning arrays of plain records only. SE 9F5AD0 and A05EB0 use capacity, never live count.
+		void ClearAndDeallocate() noexcept
+			requires std::is_trivially_destructible_v<T>
+		{
+			_size = 0;
+			if ((_capacityAndFlags & kDontDeallocFlag) == 0 && _data) {
+				auto* allocator = hkContainerHeapAllocator::GetSingleton();
+				allocator->BufFree(_data, static_cast<std::int32_t>(capacity() * sizeof(T)));
+			}
+			_data = nullptr;
+			_capacityAndFlags = static_cast<std::int32_t>(kDontDeallocFlag);
+		}
 		void reserve(size_type a_newCap)
 		{
 			assert(a_newCap <= kCapacityMask);

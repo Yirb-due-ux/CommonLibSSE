@@ -62,7 +62,7 @@ namespace RE
 			float                      a_timeOffset = 0.0f) const override;          // 17
 		void UpdateSync(const hkbContext& a_context, hkbNodeInfo& a_info) override;  // 19
 		void SetLocalTime(float a_time) override;                                    // 1A
-		void StartEcho(void) override;                                               // 1B
+		void StartEcho(float a_duration) override;                                   // 1B
 
 		// members
 		hkStringPtr                           animationName;                       // 048

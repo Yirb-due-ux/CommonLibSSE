@@ -5,7 +5,13 @@ namespace RE
 	class hkStringPtr
 	{
 	public:
+		hkStringPtr() noexcept : _data(nullptr) {}
 		hkStringPtr(const char* a_data);
+#ifndef SKYRIM_SUPPORT_AE
+		// A clone may borrow a packfile string, but must not share an ownership bit.
+		[[nodiscard]] hkStringPtr CloneForNode() const;
+		void                      Clear() noexcept;
+#endif
 
 		// member types
 		using size_type = std::int32_t;
