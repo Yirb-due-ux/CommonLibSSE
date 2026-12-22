@@ -9,7 +9,7 @@ namespace RE
 		hkStringPtr(const char* a_data);
 #ifndef SKYRIM_SUPPORT_AE
 		// Keep the ABI wrapper trivially destructible. Assign text, never another object's ownership bit.
-
+		// Assign nullptr before discarding a standalone managed string. hkbNode handles its own name.
 		hkStringPtr& operator=(const hkStringPtr&) = delete;
 		hkStringPtr& operator=(const char* a_text);
 

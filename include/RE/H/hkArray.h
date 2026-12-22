@@ -12,7 +12,7 @@ namespace RE
 	inline constexpr bool hkArrayValue = std::is_scalar_v<T> || std::is_same_v<T, hkQsTransform>;
 
 	template <class T>
-	concept hkArrayMutableValue = hkArrayValue<T> && std::is_copy_constructible_v<T> &&
+	concept hkArrayMutableValue = hkArrayValue<T> && std::is_same_v<T, std::remove_cv_t<T>> && std::is_copy_constructible_v<T> &&
 	                              std::is_trivially_destructible_v<T> && (alignof(T) <= 16);
 
 	template <class T>
@@ -85,12 +85,12 @@ namespace RE
 
 		iterator end()
 		{
-			return empty() ? iterator{} : std::addressof(data()[size()]);
+			return empty() ? iterator{} : data() + size();
 		}
 
 		[[nodiscard]] const_iterator end() const
 		{
-			return empty() ? const_iterator{} : std::addressof(data()[size()]);
+			return empty() ? const_iterator{} : data() + size();
 		}
 
 		[[nodiscard]] const_iterator cend() const
