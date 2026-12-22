@@ -8,7 +8,16 @@
 namespace RE
 {
 	class hkClass;
-	class hkRefVariant;
+	class hkbBindable;
+
+	// SE 9FFA70 tail-calls slot 0. The collector is borrowed for the traversal.
+	class hkbBindableCollector
+	{
+	public:
+		virtual void CollectBindable(hkbBindable* a_bindable) = 0;
+		virtual ~hkbBindableCollector() = default;
+	};
+	static_assert(sizeof(hkbBindableCollector) == 8);
 
 	class hkbVariableBindingSet : public hkReferencedObject
 	{
@@ -72,18 +81,43 @@ namespace RE
 		inline static constexpr auto RTTI = RTTI_hkbBindable;
 		inline static constexpr auto VTABLE = VTABLE_hkbBindable;
 
+		// 9FFC92 writes a borrowed pointer followed by two cached binding properties.
+		struct CachedBindable
+		{
+			hkbBindable* bindable;
+			std::int32_t indexOfBindingToEnable;
+			bool         hasOutputBinding;
+		};
+		static_assert(offsetof(CachedBindable, indexOfBindingToEnable) == 8);
+		static_assert(offsetof(CachedBindable, hasOutputBinding) == 0xC);
+		static_assert(sizeof(CachedBindable) == 0x10);
+
+#ifndef SKYRIM_SUPPORT_AE
+	protected:
+		hkbBindable() noexcept;
+		hkbBindable(const hkbBindable& a_source) noexcept;
+		hkbBindable& operator=(const hkbBindable&) = delete;
+#endif
+	public:
 		~hkbBindable() override;  // 00
 
 		// add
-		virtual void Unk_03(void);  // 03
+		virtual void CollectBindables(hkbBindableCollector& a_collector);  // 03
 
 		// members
 		hkRefPtr<hkbVariableBindingSet> variableBindingSet;  // 10
-		hkArray<hkRefVariant>           cachedBindables;     // 18
+		hkArray<CachedBindable>         cachedBindables;     // 18
 		bool                            areBindablesCached;  // 28
 		std::uint8_t                    pad29;               // 29
 		std::uint16_t                   pad2A;               // 2A
 		std::uint32_t                   pad2C;               // 2C
 	};
+	static_assert(offsetof(hkbBindable, variableBindingSet) == 0x10);
+	static_assert(offsetof(hkbBindable, cachedBindables) == 0x18);
+	static_assert(offsetof(hkbBindable, areBindablesCached) == 0x28);
 	static_assert(sizeof(hkbBindable) == 0x30);
+
+	// A cached entry borrows its bindable. Moving the record changes no references.
+	template <>
+	inline constexpr bool hkArrayValue<hkbBindable::CachedBindable> = true;
 }

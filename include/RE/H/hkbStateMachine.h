@@ -179,7 +179,7 @@ namespace RE
 		// override (hkbGenerator)
 		hkClass*            GetClassType() const override;                                                                                     // 01
 		void                CalcContentStatistics(hkStatisticsCollector* a_collector, const hkClass* a_class) const override;                  // 02
-		void                Unk_03(void) override;                                                                                             // 03
+		void                CollectBindables(hkbBindableCollector& a_collector) override;                                                      // 03
 		void                Activate(const hkbContext& a_context) override;                                                                    // 04
 		void                Update(const hkbContext& a_context, float a_timestep) override;                                                    // 05
 		void                HandleEvent(const hkbContext& a_context, hkbEvent& a_event) override;                                              // 06
@@ -205,7 +205,7 @@ namespace RE
 			float                      a_timeOffset = 0.0f) const override;          // 17
 		bool CanRecycleOutput(void) const override;                                  // 18 - { return true; }
 		void UpdateSync(const hkbContext& a_context, hkbNodeInfo& a_info) override;  // 19
-		void StartEcho(void) override;                                               // 1B
+		void StartEcho(float a_duration) override;                                   // 1B
 
 		// members
 		hkbEvent                                                   eventToSendWhenStateOrTransitionChanges;  // 048

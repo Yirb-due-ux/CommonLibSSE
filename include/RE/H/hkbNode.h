@@ -58,6 +58,13 @@ namespace RE
 		using GetChildrenFlags = REX::EnumSet<GetChildrenFlagBits, std::int32_t>;
 		static_assert(sizeof(GetChildrenFlags) == 0x4);
 
+#ifndef SKYRIM_SUPPORT_AE
+	protected:
+		hkbNode() noexcept;
+		hkbNode(const hkbNode& a_source) noexcept;
+		hkbNode& operator=(const hkbNode&) = delete;
+#endif
+	public:
 		~hkbNode() override;  // 00
 
 		// add
@@ -93,12 +100,16 @@ namespace RE
 		};
 
 		// members
-		std::uint64_t                          userData;    // 30
-		hkStringPtr                            name;        // 38
-		std::uint16_t                          id;          // 40
-		REX::EnumSet<CloneState, std::uint8_t> cloneState;  // 42
-		std::uint8_t                           pad43;       // 43
-		std::uint32_t                          pad44;       // 44
+		std::uint64_t                                  userData;    // 30
+		hkStringPtr                                    name;        // 38
+		std::uint16_t                                  id;          // 40
+		mutable REX::EnumSet<CloneState, std::uint8_t> cloneState;  // 42
+		std::uint8_t                                   pad43;       // 43
+		std::uint32_t                                  pad44;       // 44
 	};
+	static_assert(offsetof(hkbNode, userData) == 0x30);
+	static_assert(offsetof(hkbNode, name) == 0x38);
+	static_assert(offsetof(hkbNode, id) == 0x40);
+	static_assert(offsetof(hkbNode, cloneState) == 0x42);
 	static_assert(sizeof(hkbNode) == 0x48);
 }

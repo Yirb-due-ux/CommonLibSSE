@@ -2092,8 +2092,10 @@ set(SOURCES
 	src/RE/H/hkbBehaviorGraph.cpp
 	src/RE/H/hkbBehaviorGraphInternalState.cpp
 	src/RE/H/hkbBlendCurveUtils.cpp
+	src/RE/H/hkbBlendingTransitionEffect.cpp
 	src/RE/H/hkbBlendingTransitionEffectUtils.cpp
 	src/RE/H/hkbGeneratorOutput.cpp
+	src/RE/H/hkbNode.cpp
 	src/RE/H/hkpAabbPhantom.cpp
 	src/RE/H/hkpBroadPhase.cpp
 	src/RE/H/hkpCdBody.cpp
