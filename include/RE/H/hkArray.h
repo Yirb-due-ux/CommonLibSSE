@@ -4,6 +4,17 @@
 
 namespace RE
 {
+	class hkQsTransform;
+
+	// Opt in only for independent values. In particular, ABI descriptors can be trivially
+	// destructible while still carrying a pointer to a resource, or pointing into themselves.
+	template <class T>
+	inline constexpr bool hkArrayValue = std::is_scalar_v<T> || std::is_same_v<T, hkQsTransform>;
+
+	template <class T>
+	concept hkArrayMutableValue = hkArrayValue<T> && std::is_copy_constructible_v<T> &&
+	                              std::is_trivially_destructible_v<T> && (alignof(T) <= 16);
+
 	template <class T>
 	class hkArrayBase
 	{
@@ -97,44 +108,50 @@ namespace RE
 			return _size;
 		}
 
-		// For owning arrays of plain records only. SE 9F5AD0 and A05EB0 use capacity, never live count.
+		// Explicit cleanup only. Reading a borrowed array does not confer ownership.
 		void ClearAndDeallocate() noexcept
-			requires std::is_trivially_destructible_v<T>
+			requires hkArrayMutableValue<T>
 		{
 			_size = 0;
-			if ((_capacityAndFlags & kDontDeallocFlag) == 0 && _data) {
-				auto* allocator = hkContainerHeapAllocator::GetSingleton();
-				allocator->BufFree(_data, static_cast<std::int32_t>(capacity() * sizeof(T)));
-			}
+			ReleaseBuffer();
 			_data = nullptr;
-			_capacityAndFlags = static_cast<std::int32_t>(kDontDeallocFlag);
+			_capacityAndFlags = static_cast<size_type>(kDontDeallocFlag);
 		}
 
 		void reserve(size_type a_newCap)
+			requires hkArrayMutableValue<T>
 		{
-			assert(a_newCap <= kCapacityMask);
-			if (a_newCap <= capacity()) {
+			if (a_newCap < 0 || a_newCap > kCapacityMask)
+				throw std::bad_array_new_length();
+			if (a_newCap <= capacity())
 				return;
-			}
-
-			auto allocator = hkContainerHeapAllocator::GetSingleton();
 			if (static_cast<std::size_t>(a_newCap) > (std::numeric_limits<size_type>::max)() / sizeof(T))
 				throw std::bad_array_new_length();
-			size_type newSize = static_cast<size_type>(a_newCap * sizeof(T));
-			T*        newMem = static_cast<T*>(allocator->BufAlloc(newSize));
-			if (!newMem)
+
+			auto*      allocator = hkContainerHeapAllocator::GetSingleton();
+			const auto requested = static_cast<size_type>(a_newCap * sizeof(T));
+			auto       bytes = requested;
+			auto*      buffer = static_cast<T*>(allocator->BufAlloc(bytes));
+			if (!buffer)
 				throw std::bad_alloc();
-			std::memset(newMem, 0, newSize);
-			if (_data) {
-				size_type oldSize = size() * sizeof(T);
-				std::memcpy(newMem, _data, oldSize);
-				if ((_capacityAndFlags & kDontDeallocFlag) == 0) {
-					allocator->BufFree(_data, static_cast<size_type>(capacity() * sizeof(T)));
-				}
+			// 9C77DC stores the number of complete elements. SE permits a rounded BufFree size.
+			const auto available = bytes / static_cast<size_type>(sizeof(T));
+			if (available < a_newCap || available > kCapacityMask) {
+				allocator->BufFree(buffer, bytes);
+				throw std::bad_array_new_length();
+			}
+			// hkVector4 has a user-defined copy constructor. The extra capacity stays uninitialized.
+			try {
+				if (_size)
+					std::uninitialized_copy_n(_data, _size, buffer);
+			} catch (...) {
+				allocator->BufFree(buffer, bytes);
+				throw;
 			}
 
-			_data = newMem;
-			_capacityAndFlags = static_cast<size_type>(newSize / sizeof(T));
+			ReleaseBuffer();
+			_data = buffer;
+			_capacityAndFlags = available;
 		}
 
 		[[nodiscard]] size_type capacity() const noexcept
@@ -142,25 +159,30 @@ namespace RE
 			return _capacityAndFlags & kCapacityMask;
 		}
 
-		void push_back(const T& a_value)
+		// Snapshot before reserve. a_value may be an element of this array.
+		void push_back(T a_value)
+			requires hkArrayMutableValue<T>
 		{
-			if (size() == capacity()) {
-				reserve(size() == 0 ? 1 : static_cast<size_type>(std::ceil(size() * GROWTH_FACTOR)));
+			if (_size == capacity()) {
+				const auto next = _size == 0 ? 1 : _size + (_size + 1) / 2;
+				reserve(next);
 			}
-			_data[_size++] = a_value;
+			std::construct_at(_data + _size, a_value);
+			++_size;
 		}
 
 		void resize(size_type a_count)
+			requires hkArrayMutableValue<T> && std::is_default_constructible_v<T>
 		{
-			assert(a_count >= 0 && a_count <= kCapacityMask);
+			if (a_count < 0)
+				throw std::bad_array_new_length();
 			if (a_count > capacity())
 				reserve(a_count);
-			while (_size > a_count)
-				std::destroy_at(_data + --_size);
-			while (_size < a_count) {
-				std::construct_at(_data + _size);
-				++_size;
-			}
+			if (a_count > _size)
+				std::uninitialized_value_construct_n(_data + _size, a_count - _size);
+			else if (a_count < _size)
+				std::destroy_n(_data + a_count, _size - a_count);
+			_size = a_count;
 		}
 
 		enum : std::uint32_t
@@ -170,8 +192,14 @@ namespace RE
 			kDontDeallocFlag = (std::uint32_t)1 << 31
 		};
 
-		static constexpr float GROWTH_FACTOR = 1.5;  // NOT PART OF NATIVE TYPE
+	private:
+		void ReleaseBuffer() noexcept
+		{
+			if (_data && (_capacityAndFlags & kDontDeallocFlag) == 0)
+				hkContainerHeapAllocator::GetSingleton()->BufFree(_data, static_cast<size_type>(capacity() * sizeof(T)));
+		}
 
+	public:
 		T*           _data;              // 00
 		std::int32_t _size;              // 08
 		std::int32_t _capacityAndFlags;  // 0C

@@ -116,4 +116,8 @@ namespace RE
 	static_assert(offsetof(hkbBindable, cachedBindables) == 0x18);
 	static_assert(offsetof(hkbBindable, areBindablesCached) == 0x28);
 	static_assert(sizeof(hkbBindable) == 0x30);
+
+	// A cached entry borrows its bindable. Moving the record changes no references.
+	template <>
+	inline constexpr bool hkArrayValue<hkbBindable::CachedBindable> = true;
 }

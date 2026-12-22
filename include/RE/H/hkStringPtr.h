@@ -9,12 +9,14 @@ namespace RE
 		hkStringPtr(const char* a_data);
 #ifndef SKYRIM_SUPPORT_AE
 		// Keep the ABI wrapper trivially destructible. Assign text, never another object's ownership bit.
-		hkStringPtr(const hkStringPtr&) noexcept = default;
+
 		hkStringPtr& operator=(const hkStringPtr&) = delete;
 		hkStringPtr& operator=(const char* a_text);
 
 	private:
 		friend class hkbNode;
+		// Only CloneForNode can copy an untagged view. A tagged value must be duplicated.
+		hkStringPtr(const hkStringPtr&) noexcept = default;
 		[[nodiscard]] hkStringPtr CloneForNode() const;
 		void                      Clear() noexcept;
 #endif
