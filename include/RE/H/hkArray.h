@@ -109,6 +109,7 @@ namespace RE
 			_data = nullptr;
 			_capacityAndFlags = static_cast<std::int32_t>(kDontDeallocFlag);
 		}
+
 		void reserve(size_type a_newCap)
 		{
 			assert(a_newCap <= kCapacityMask);
@@ -116,21 +117,24 @@ namespace RE
 				return;
 			}
 
-			auto      allocator = hkContainerHeapAllocator::GetSingleton();
-			size_type newSize = a_newCap * sizeof(T);
+			auto allocator = hkContainerHeapAllocator::GetSingleton();
+			if (static_cast<std::size_t>(a_newCap) > (std::numeric_limits<size_type>::max)() / sizeof(T))
+				throw std::bad_array_new_length();
+			size_type newSize = static_cast<size_type>(a_newCap * sizeof(T));
 			T*        newMem = static_cast<T*>(allocator->BufAlloc(newSize));
+			if (!newMem)
+				throw std::bad_alloc();
 			std::memset(newMem, 0, newSize);
 			if (_data) {
 				size_type oldSize = size() * sizeof(T);
 				std::memcpy(newMem, _data, oldSize);
 				if ((_capacityAndFlags & kDontDeallocFlag) == 0) {
-					allocator->BufFree(_data, oldSize);
+					allocator->BufFree(_data, static_cast<size_type>(capacity() * sizeof(T)));
 				}
 			}
 
 			_data = newMem;
-			_capacityAndFlags &= ~kCapacityMask;
-			_capacityAndFlags |= a_newCap & kCapacityMask;
+			_capacityAndFlags = static_cast<size_type>(newSize / sizeof(T));
 		}
 
 		[[nodiscard]] size_type capacity() const noexcept
@@ -149,37 +153,14 @@ namespace RE
 		void resize(size_type a_count)
 		{
 			assert(a_count >= 0 && a_count <= kCapacityMask);
-			if (a_count == size()) {
-				return;
+			if (a_count > capacity())
+				reserve(a_count);
+			while (_size > a_count)
+				std::destroy_at(_data + --_size);
+			while (_size < a_count) {
+				std::construct_at(_data + _size);
+				++_size;
 			}
-
-			if (a_count < size()) {  // if shrink
-				for (size_type i = a_count; i < size(); ++i) {
-					_data[i].~T();
-				}
-			}
-
-			auto      allocator = hkContainerHeapAllocator::GetSingleton();
-			size_type newSize = a_count * sizeof(T);
-			T*        newMem = static_cast<T*>(allocator->BufAlloc(newSize));
-			if (_data) {
-				size_type oldSize = size() * sizeof(T);
-				std::memcpy(newMem, _data, std::min(oldSize, newSize));
-				if ((_capacityAndFlags & kDontDeallocFlag) == 0) {
-					allocator->BufFree(_data, oldSize);
-				}
-			}
-
-			if (a_count > size()) {  // if grow
-				for (size_type i = size(); i < a_count; ++i) {
-					new (&newMem[i]) T{};
-				}
-			}
-
-			_data = newMem;
-			_size = a_count;
-			_capacityAndFlags &= ~kCapacityMask;
-			_capacityAndFlags |= a_count & kCapacityMask;
 		}
 
 		enum : std::uint32_t

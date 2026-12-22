@@ -93,10 +93,12 @@ namespace RE
 		static_assert(sizeof(CachedBindable) == 0x10);
 
 #ifndef SKYRIM_SUPPORT_AE
+	protected:
 		hkbBindable() noexcept;
 		hkbBindable(const hkbBindable& a_source) noexcept;
 		hkbBindable& operator=(const hkbBindable&) = delete;
 #endif
+	public:
 		~hkbBindable() override;  // 00
 
 		// add

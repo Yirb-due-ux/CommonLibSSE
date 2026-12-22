@@ -59,10 +59,12 @@ namespace RE
 		static_assert(sizeof(GetChildrenFlags) == 0x4);
 
 #ifndef SKYRIM_SUPPORT_AE
+	protected:
 		hkbNode() noexcept;
 		hkbNode(const hkbNode& a_source) noexcept;
 		hkbNode& operator=(const hkbNode&) = delete;
 #endif
+	public:
 		~hkbNode() override;  // 00
 
 		// add

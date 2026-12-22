@@ -5,12 +5,24 @@ namespace RE
 	hkStringPtr::hkStringPtr(const char* a_data) :
 		_data(nullptr)
 	{
-		using func_t = std::add_pointer_t<hkStringPtr*(hkStringPtr&, const char*)>;
-		static REL::Relocation<func_t> func{ RELOCATION_ID(56801, 57231) };  // hkStringPtr::operator=, SE 9CB860
-		func(*this, a_data);
+#ifndef SKYRIM_SUPPORT_AE
+		*this = a_data;
+#else
+		using Assign = hkStringPtr* (*)(hkStringPtr*, const char*);
+		static REL::Relocation<Assign> assign{ REL::ID(57231) };  // hkStringPtr::operator=, AE
+		assign(this, a_data);
+#endif
 	}
 
 #ifndef SKYRIM_SUPPORT_AE
+	hkStringPtr& hkStringPtr::operator=(const char* a_text)
+	{
+		using Assign = hkStringPtr* (*)(hkStringPtr*, const char*);
+		static REL::Relocation<Assign> assign{ REL::ID(56801) };  // hkStringPtr::operator=, SE 9CB860
+		assign(this, a_text);
+		return *this;
+	}
+
 	hkStringPtr hkStringPtr::CloneForNode() const
 	{
 		if (reinterpret_cast<std::uintptr_t>(_data) & kManaged)
@@ -20,11 +32,8 @@ namespace RE
 
 	void hkStringPtr::Clear() noexcept
 	{
-		if (reinterpret_cast<std::uintptr_t>(_data) & kManaged) {
-			using Assign = hkStringPtr* (*)(hkStringPtr*, const char*);
-			static REL::Relocation<Assign> assign{ REL::ID(56801) };  // hkStringPtr::operator=, SE 9CB860
-			assign(this, nullptr);
-		}
+		if (reinterpret_cast<std::uintptr_t>(_data) & kManaged)
+			*this = nullptr;
 		_data = nullptr;
 	}
 #endif

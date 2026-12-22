@@ -67,25 +67,33 @@ namespace RE
 #ifndef SKYRIM_SUPPORT_AE
 		// A3F9D0 makes a 0x90 native clone. For a derived clone the caller must
 		// construct the complete type once and publish its size only afterwards.
+		// Handle a null result before returning to the state machine (A1B508).
+		// For MSVC 19.44 only flags 0/1 are safe on the compiler-generated slot 0.
+		// An SE adapter must mask bit 2 before accepting other deleting calls.
 		template <class T>
-		[[nodiscard]] T* CreateClone() const noexcept
+		[[nodiscard]] T* TryCreateClone() const noexcept
 		{
-			static_assert(std::is_final_v<T> && std::is_base_of_v<hkbBlendingTransitionEffect, T>);
+			static_assert(std::is_final_v<T> && std::derived_from<T, hkbBlendingTransitionEffect>);
 			static_assert(std::is_nothrow_constructible_v<T, const hkbBlendingTransitionEffect&>);
+			// Inherited CloneNode would silently allocate only 0x90 bytes at the next clone.
+			static_assert(!std::is_same_v<decltype(&T::CloneNode), decltype(&hkbBlendingTransitionEffect::CloneNode)>);
 			static_assert(alignof(T) <= 16 && sizeof(T) < kMemSize);
 			auto* block = AllocateClone(sizeof(T));
 			if (!block)
 				return nullptr;
-			auto* result = std::construct_at(static_cast<T*>(block), *this);
-			result->memSizeAndFlags = static_cast<std::uint16_t>(sizeof(T));
+			auto*                        result = std::construct_at(static_cast<T*>(block), *this);
+			hkbBlendingTransitionEffect& effect = *result;
+			assert(effect.GetReferenceCount() == 1 && effect.cloneState.get() == CloneState::kClone);
+			effect.memSizeAndFlags = static_cast<std::uint16_t>(sizeof(T));
 			return result;
 		}
 
 		static void* operator new(std::size_t) = delete;
+		static void* operator new[](std::size_t) = delete;
 		static void  operator delete(void* a_object, std::size_t a_size) noexcept;
 
 		// Raw storage only. Do not call this on a live C++ base subobject.
-		static hkbBlendingTransitionEffect* CopyConstruct(void* a_storage, const hkbNode* a_source)
+		static hkbBlendingTransitionEffect* CopyConstruct(void* a_storage, const hkbBlendingTransitionEffect* a_source)
 		{
 			static REL::Relocation<decltype(&hkbBlendingTransitionEffect::CopyConstruct)> func{ REL::ID(59273) };  // CopyConstruct, SE A3F690
 			return func(a_storage, a_source);

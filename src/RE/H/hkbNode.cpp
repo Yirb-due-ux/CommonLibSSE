@@ -31,7 +31,7 @@ namespace RE
 	}
 
 	hkbNode::hkbNode() noexcept :
-		userData(0), id(0), cloneState(CloneState::kDefault)
+		userData(0), id(0xFFFF), cloneState(CloneState::kDefault)
 	{}
 
 	hkbNode::hkbNode(const hkbNode& a_source) noexcept :

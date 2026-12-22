@@ -8,11 +8,18 @@ namespace RE
 		hkStringPtr() noexcept : _data(nullptr) {}
 		hkStringPtr(const char* a_data);
 #ifndef SKYRIM_SUPPORT_AE
-		// A clone may borrow a packfile string, but must not share an ownership bit.
+		// Keep the ABI wrapper trivially destructible. Assign text, never another object's ownership bit.
+		hkStringPtr(const hkStringPtr&) noexcept = default;
+		hkStringPtr& operator=(const hkStringPtr&) = delete;
+		hkStringPtr& operator=(const char* a_text);
+
+	private:
+		friend class hkbNode;
 		[[nodiscard]] hkStringPtr CloneForNode() const;
 		void                      Clear() noexcept;
 #endif
 
+	public:
 		// member types
 		using size_type = std::int32_t;
 
