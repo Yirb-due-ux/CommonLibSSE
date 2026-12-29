@@ -43,6 +43,7 @@ namespace RE
 		{
 			_size = a_rhs.size();
 			a_rhs._size = 0;
+			return *this;
 		}
 
 		[[nodiscard]] constexpr bool      empty() const noexcept { return _size == 0; }
@@ -200,6 +201,7 @@ namespace RE
 		[[nodiscard]] constexpr const void* data() const noexcept { return local() ? _data.local : _data.heap; }
 
 		[[nodiscard]] constexpr size_type capacity() const noexcept { return _capacity; }
+		[[nodiscard]] constexpr bool      local() const noexcept { return _local != 0; }
 
 	protected:
 		void* allocate(std::size_t a_size)
@@ -224,11 +226,12 @@ namespace RE
 			}
 		}
 
-		constexpr void set_allocator_traits(void* a_data, std::uint32_t a_capacity, std::size_t a_typeSize) noexcept
+		constexpr void set_allocator_traits(void* a_data, std::uint32_t a_capacity, std::size_t) noexcept
 		{
 			_capacity = a_capacity;
-			if (a_capacity * a_typeSize > N) {
-				_local = 0;
+			// Shrinking can overwrite the heap pointer with the first inline element.
+			_local = !a_data || a_data == _data.local;
+			if (!local()) {
 				_data.heap = a_data;
 			}
 		}
@@ -262,26 +265,19 @@ namespace RE
 		inline void copy(BSTSmallArrayHeapAllocator&& a_rhs)
 		{
 			release();
-
 			_capacity = a_rhs._capacity;
 			_local = a_rhs._local;
-			std::memmove(data(), a_rhs.data(), capacity());
-
-			std::memset(a_rhs.data(), 0, a_rhs.capacity());
-			a_rhs._capacity = N;
+			_data = a_rhs._data;
+			a_rhs._capacity = 0;
 			a_rhs._local = 1;
 		}
-
-		[[nodiscard]] constexpr bool local() const noexcept { return _local != 0; }
 
 		inline void release()
 		{
 			if (!local()) {
 				free(_data.heap);
 			}
-
-			std::memset(data(), 0, capacity());
-			_capacity = N;
+			_capacity = 0;
 			_local = 1;
 		}
 
@@ -395,6 +391,8 @@ namespace RE
 		using iterator = pointer;
 		using const_iterator = const_pointer;
 
+		static constexpr bool HAS_LOCAL_STORAGE = requires(const Allocator& a_allocator) { a_allocator.local(); };
+
 		BSTArray() = default;
 
 		inline BSTArray(const BSTArray& a_rhs)
@@ -432,6 +430,13 @@ namespace RE
 		}
 
 		BSTArray(BSTArray&&) = default;
+
+		BSTArray(BSTArray&& a_rhs)
+			requires(HAS_LOCAL_STORAGE)
+			: BSTArray()
+		{
+			*this = std::move(a_rhs);
+		}
 
 		explicit inline BSTArray(size_type a_count)
 		{
@@ -473,19 +478,28 @@ namespace RE
 
 		BSTArray& operator=(BSTArray&& a_rhs)
 		{
-			if (this != std::addressof(a_rhs)) {
-				release();
-
-				const auto newCapacity = a_rhs.capacity();
-				const auto newSize = a_rhs.size();
-				const auto newData = a_rhs.data();
-
-				set_allocator_traits(newData, newCapacity);
-				a_rhs.set_allocator_traits(0, 0);
-
-				set_size(newSize);
-				a_rhs.set_size(0);
+			if (this == std::addressof(a_rhs)) {
+				return *this;
 			}
+
+			release();
+			if constexpr (HAS_LOCAL_STORAGE) {
+				// Inline elements live in the source object and cannot be stolen as a pointer.
+				if (a_rhs.local()) {
+					reserve(a_rhs.capacity());
+					for (size_type i = 0; i < a_rhs.size(); ++i) {
+						std::construct_at(data() + i, std::move_if_noexcept(a_rhs[i]));
+						set_size(i + 1);
+					}
+					a_rhs.clear();
+					return *this;
+				}
+			}
+
+			set_allocator_traits(a_rhs.data(), a_rhs.capacity());
+			set_size(a_rhs.size());
+			a_rhs.set_allocator_traits(nullptr, 0);
+			a_rhs.set_size(0);
 			return *this;
 		}
 
@@ -672,9 +686,14 @@ namespace RE
 			const auto oldData = data();
 			if (oldData) {
 				const auto oldCapacity = capacity();
-				if (newData) {
-					const auto bytesToCopy = std::min(oldCapacity, a_newCapacity) * sizeof(value_type);
-					std::memcpy(newData, oldData, bytesToCopy);
+				if (newData && newData != oldData) {
+					if constexpr (HAS_LOCAL_STORAGE && std::is_nothrow_move_constructible_v<value_type> && !std::is_trivially_copyable_v<value_type>) {
+						std::uninitialized_move_n(oldData, size(), newData);
+						std::destroy_n(oldData, size());
+					} else {
+						const auto bytesToCopy = std::min(oldCapacity, a_newCapacity) * sizeof(value_type);
+						std::memcpy(newData, oldData, bytesToCopy);
+					}
 				}
 				deallocate(oldData);
 			}
@@ -837,7 +856,7 @@ namespace RE
 	private:
 		union Data
 		{
-			~Data(){};
+			~Data() {};
 
 			pointer    heap{ 0 };
 			value_type local;
