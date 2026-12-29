@@ -1,5 +1,7 @@
 #pragma once
 
+#include "RE/A/ActorLOSLocation.h"
+
 #include "RE/A/AITimeStamp.h"
 #include "RE/A/AITimer.h"
 #include "RE/B/BGSWorldLocation.h"
@@ -37,13 +39,22 @@ namespace RE
 		bool targetLost;   // 06 - cached for the current target
 		bool targetKnown;  // 07
 #endif
-		std::uint8_t  unk08;                        // 08
-		std::uint8_t  unk09;                        // 09
-		std::uint8_t  unk0A;                        // 0A
-		std::uint8_t  unk0B;                        // 0B
-		std::uint32_t unk0C;                        // 0C
-		NiPoint3      unk10;                        // 10
-		AITimeStamp   activeCombatantLastSeenTime;  // 1C
+		std::uint8_t unk08;  // 08
+#ifdef SKYRIM_SUPPORT_AE
+		std::uint8_t unk09;  // 09
+#else
+		std::uint8_t hasTargetLOS;  // 09 - can be synthesized at lower process levels
+#endif
+		std::uint8_t unk0A;  // 0A
+		std::uint8_t unk0B;  // 0B
+#ifdef SKYRIM_SUPPORT_AE
+		std::uint32_t unk0C;  // 0C
+		NiPoint3      unk10;  // 10
+#else
+		ACTOR_LOS_LOCATION targetLOSLocation;  // 0C
+		NiPoint3           lastSeenPosition;   // 10
+#endif
+		AITimeStamp activeCombatantLastSeenTime;  // 1C
 #ifdef SKYRIM_SUPPORT_AE
 		AITimeStamp unk20;  // 20
 #else
@@ -86,6 +97,10 @@ namespace RE
 #ifndef SKYRIM_SUPPORT_AE
 	static_assert(offsetof(CombatState, targetLost) == 0x06);
 	static_assert(offsetof(CombatState, targetKnown) == 0x07);
+	static_assert(offsetof(CombatState, hasTargetLOS) == 0x09);
+	static_assert(offsetof(CombatState, targetLOSLocation) == 0x0C);
+	static_assert(offsetof(CombatState, lastSeenPosition) == 0x10);
+	static_assert(offsetof(CombatState, activeCombatantLastSeenTime) == 0x1C);
 	static_assert(offsetof(CombatState, targetLastDetectedTime) == 0x20);
 	static_assert(offsetof(CombatState, anticipatedThreatRatio) == 0x4C);
 	static_assert(offsetof(CombatState, combatThreats) == 0x50);

@@ -34,10 +34,18 @@ namespace RE
 #else
 		BGSWorldLocation lastDetectedLoc;  // 28
 #endif
-		BGSWorldLocation unk40;      // 40
+#ifdef SKYRIM_SUPPORT_AE
+		BGSWorldLocation unk40;  // 40
+#else
+		BGSWorldLocation lastSeenLoc;  // 40
+#endif
 		BGSWorldLocation searchLoc;  // 58
 		BGSWorldLocation unk70;      // 70
-		AITimeStamp      unk88;      // 88 - unk40
+#ifdef SKYRIM_SUPPORT_AE
+		AITimeStamp unk88;  // 88 - unk40
+#else
+		AITimeStamp lastSeenTimeStamp;  // 88 - lastSeenLoc
+#endif
 #ifdef SKYRIM_SUPPORT_AE
 		AITimeStamp unk8C;  // 8C - unk28
 #else
@@ -61,6 +69,8 @@ namespace RE
 	};
 #ifndef SKYRIM_SUPPORT_AE
 	static_assert(offsetof(CombatTarget, lastDetectedLoc) == 0x28);
+	static_assert(offsetof(CombatTarget, lastSeenLoc) == 0x40);
+	static_assert(offsetof(CombatTarget, lastSeenTimeStamp) == 0x88);
 	static_assert(offsetof(CombatTarget, lastDetectedTimeStamp) == 0x8C);
 	static_assert(offsetof(CombatTarget, lostTimeStamp) == 0x94);
 	static_assert(offsetof(CombatTarget, detectingMember) == 0xA0);

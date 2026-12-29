@@ -39,6 +39,15 @@ namespace RE
 			return combatGroup && combatGroup->IsSearching();  // SE 0x4FDE20
 		}
 
+		// Requires live combatants and the game update context. Can update aim and shared filters.
+		// Tests a candidate attacker position. Even a failed physics pick can report clear.
+		[[nodiscard]] bool CheckLOS(const NiPoint3& a_attackerPosition) const
+		{
+			using func_t = decltype(&CombatController::CheckLOS);
+			static REL::Relocation<func_t> func{ REL::ID(32507) };  // CombatController::CheckLOS, SE 0x4FF5B0
+			return func(this, a_attackerPosition);
+		}
+
 		// This checks actor position and radius. It does not compare world spaces.
 		[[nodiscard]] bool CheckCombatArea(Actor& a_actor) const
 		{
@@ -109,6 +118,24 @@ namespace RE
 			static REL::Relocation<func_t> func{ REL::ID(32504) };  // CombatController::GetAimLocation, SE 0x4FF480
 			return func(this, a_location);
 		}
+
+		// Matches by pointer identity. A successful read can clear aim flag 6.
+		[[nodiscard]] bool GetAimLocationForSource(const void* a_source, NiPoint3& a_location)
+		{
+			using func_t = decltype(&CombatController::GetAimLocationForSource);
+			static REL::Relocation<func_t> func{ REL::ID(32505) };  // CombatController::GetAimLocationForSource, SE 0x4FF4B0
+			return func(this, a_source, a_location);
+		}
+
+		// A matching aim controller may fall back to its owner's target handle.
+		[[nodiscard]] ActorHandle GetAimTarget(const void* a_source) const
+		{
+			using func_t = ActorHandle*(const CombatController*, ActorHandle*, const void*);
+			static REL::Relocation<func_t> func{ REL::ID(32506) };  // CombatController::GetAimTarget, SE 0x4FF510
+			ActorHandle                    result{};
+			func(this, std::addressof(result), a_source);
+			return result;
+		}
 #endif
 
 		[[nodiscard]] bool IsFleeing() const
@@ -144,8 +171,13 @@ namespace RE
 #ifdef SKYRIM_SUPPORT_AE
 		mutable BSSpinLock aimControllerLock;  // 68
 #endif
+#ifdef SKYRIM_SUPPORT_AE
 		CombatAimController* currentAimController;   // 68
 		CombatAimController* previousAimController;  // 70
+#else
+		CombatAimController* currentAimController;    // 68 - selected by priority at +34
+		CombatAimController* secondaryAimController;  // 70 - independently selected by priority at +38
+#endif
 #ifdef SKYRIM_SUPPORT_AE
 		BSTArray<CombatAreaStandard*>           areas;                   // 78
 		CombatAreaStandard*                     currentArea;             // 90
@@ -172,7 +204,9 @@ namespace RE
 	static_assert(offsetof(CombatController, attackerHandle) == 0x28);
 	static_assert(offsetof(CombatController, targetHandle) == 0x2C);
 	static_assert(offsetof(CombatController, combatStyle) == 0x38);
+	static_assert(offsetof(CombatController, aimControllers) == 0x50);
 	static_assert(offsetof(CombatController, currentAimController) == 0x68);
+	static_assert(offsetof(CombatController, secondaryAimController) == 0x70);
 	static_assert(offsetof(CombatController, areas) == 0x78);
 	static_assert(offsetof(CombatController, currentArea) == 0x90);
 	static_assert(offsetof(CombatController, targetSelectors) == 0x98);
