@@ -36,6 +36,7 @@ namespace REX
 		constexpr Enum& operator=(Enum<E, U2> a_rhs) noexcept
 		{
 			_impl = static_cast<U>(a_rhs.get());
+			return *this;
 		}
 
 		constexpr Enum& operator=(E a_value) noexcept
