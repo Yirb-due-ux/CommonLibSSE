@@ -26,7 +26,9 @@ namespace RE
 				return a_external;
 			}
 
-			return externalToInternalMap.GetWithDefault(a_external + 1, -1);
+			// SE A3D07A: add one in 32 bits before the map sign-extends the key.
+			const auto key = static_cast<std::uint32_t>(a_external) + 1u;
+			return externalToInternalMap.GetWithDefault(static_cast<std::int32_t>(key), -1);
 		}
 
 		// members

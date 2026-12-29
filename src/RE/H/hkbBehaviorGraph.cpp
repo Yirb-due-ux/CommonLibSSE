@@ -48,6 +48,23 @@ namespace RE
 		return nodeTemplate ? FindNodeInfoByTemplate(nodeTemplate) : nullptr;
 	}
 
+#ifndef SKYRIM_SUPPORT_AE
+	const hkbGeneratorSyncInfo* hkbBehaviorGraph::FindSyncInfoByClone(hkbNode* a_nodeClone) const
+	{
+		const auto* info = FindNodeInfoByClone(a_nodeClone);
+		if (!info) {
+			return nullptr;
+		}
+		if (!info->useSyncInfoIndex) {
+			return &info->syncInfo;
+		}
+
+		// SE A403D7 and A27F75 use the destination directly, even if it redirects.
+		const auto index = info->syncInfoIndex;
+		return index >= 0 && index < activeNodes->size() ? &(*activeNodes)[index].syncInfo : nullptr;
+	}
+#endif
+
 	void hkbBehaviorGraph::GetInternalStateOfGraph(hkbBehaviorGraphInternalState& a_internalState)
 	{
 		using func_t = decltype(&hkbBehaviorGraph::GetInternalStateOfGraph);

@@ -38,12 +38,12 @@ namespace RE
 				childInfos(a_childInfos)
 			{}
 
-			hkArray<hkbNodeChildInfo>& childInfos;    // 00
-			bool                       ignoreEvents;  // 08
-			bool                       reset;         // 09
-			bool                       syncToParent;  // 0A
-			std::uint8_t               unk0B;         // 0B
-			std::uint32_t              pad0C;         // 0C
+			hkArray<hkbNodeChildInfo>& childInfos;             // 00
+			bool                       ignoreEvents{ false };  // 08
+			bool                       reset{ false };         // 09
+			bool                       syncToParent{ false };  // 0A
+			std::uint8_t               unk0B{ 0 };             // 0B
+			std::uint32_t              pad0C;                  // 0C
 		};
 		static_assert(offsetof(ChildrenInfo, childInfos) == 0x0);
 		static_assert(offsetof(ChildrenInfo, syncToParent) == 0xA);

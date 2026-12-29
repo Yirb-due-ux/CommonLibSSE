@@ -10,6 +10,7 @@ namespace RE
 	class hkQsTransform;
 	class hkbBehaviorGraph;
 	class hkbCharacterSetup;
+	class hkbEventQueue;
 	class hkbProjectData;
 	class hkbRagdollDriver;
 
@@ -41,14 +42,19 @@ namespace RE
 		hkRefVariant                animationBindingSet;        // 68
 		hkRefVariant                raycastInterface;           // 70
 		hkRefVariant                world;                      // 78
-		hkRefVariant                eventQueue;                 // 80
-		hkQsTransform*              worldFromModel;             // 88
-		hkQsTransform*              poseLocal;                  // 90 - SE 9FC0C0 allocates numPoseLocal transforms
-		std::int32_t                numPoseLocal;               // 98
-		bool                        deleteWorldFromModel;       // 9C
-		bool                        deletePoseLocal;            // 9D
-		std::uint16_t               pad9E;                      // 9E
+#ifndef SKYRIM_SUPPORT_AE
+		hkbEventQueue* eventQueue;  // 80 - SE 9FB58E frees the queue directly.
+#else
+		hkRefVariant eventQueue;  // 80
+#endif
+		hkQsTransform* worldFromModel;        // 88
+		hkQsTransform* poseLocal;             // 90 - SE 9FC0C0 allocates numPoseLocal transforms
+		std::int32_t   numPoseLocal;          // 98
+		bool           deleteWorldFromModel;  // 9C
+		bool           deletePoseLocal;       // 9D
+		std::uint16_t  pad9E;                 // 9E
 	};
+	static_assert(offsetof(hkbCharacter, eventQueue) == 0x80);
 	static_assert(offsetof(hkbCharacter, worldFromModel) == 0x88);
 	static_assert(offsetof(hkbCharacter, poseLocal) == 0x90);
 	static_assert(offsetof(hkbCharacter, numPoseLocal) == 0x98);

@@ -38,6 +38,32 @@ namespace RE
 		inline static constexpr auto RTTI = RTTI_hkbClipGenerator;
 		inline static constexpr auto VTABLE = VTABLE_hkbClipGenerator;
 
+#ifndef SKYRIM_SUPPORT_AE
+		// SE 17080F0. Keep flags byte-compatible with existing callers.
+		enum Flag : std::uint8_t
+		{
+			kContinueMotionAtEnd = 1 << 0,
+			kSyncHalfCycleInPingPongMode = 1 << 1,
+			kMirror = 1 << 2,
+			kForceDensePose = 1 << 3,
+			kDontConvertAnnotationsToTriggers = 1 << 4,
+			kIgnoreMotion = 1 << 5
+		};
+
+		// SE A0D586 allocates a 16-byte record. A0C51B advances its weight.
+		struct alignas(16) Echo
+		{
+			float offsetLocalTime;
+			float weight;
+			float dwdt;  // Change in weight per second.
+		};
+		static_assert(offsetof(Echo, offsetLocalTime) == 0);
+		static_assert(offsetof(Echo, weight) == 4);
+		static_assert(offsetof(Echo, dwdt) == 8);
+		static_assert(alignof(Echo) == 0x10);
+		static_assert(sizeof(Echo) == 0x10);
+#endif
+
 		enum PlaybackMode
 		{
 			kModeSinglePlay = 0,
@@ -65,35 +91,47 @@ namespace RE
 		void StartEcho(float a_duration) override;                                   // 1B
 
 		// members
-		hkStringPtr                           animationName;                       // 048
-		hkRefPtr<hkbClipTriggerArray>         triggers;                            // 050
-		float                                 cropStartAmountLocalTime;            // 058
-		float                                 cropEndAmountLocalTime;              // 05C
-		float                                 startTime;                           // 060
-		float                                 playbackSpeed;                       // 064
-		float                                 enforcedDuration;                    // 068
-		float                                 userControlledTimeFraction;          // 06C
-		std::uint16_t                         animationBindingIndex;               // 070
-		REX::EnumSet<PlaybackMode, uint8_t>   mode;                                // 072
-		std::uint8_t                          flags;                               // 073
-		std::uint32_t                         unk74;                               // 074
-		hkArray<hkRefVariant>                 animDatas;                           // 078
-		hkRefPtr<hkaDefaultAnimationControl>  animationControl;                    // 088
-		hkRefPtr<hkbClipTriggerArray>         originalTriggers;                    // 090
-		hkaDefaultAnimationControlMapperData* mapperData;                          // 098
-		hkaAnimationBinding*                  binding;                             // 0A0
-		hkRefVariant                          mirroredAnimation;                   // 0A8
-		hkQsTransform                         extractedMotion;                     // 0B0
-		hkArray<hkRefVariant>                 echos;                               // 0E0
-		float                                 localTime;                           // 0F0
-		float                                 time;                                // 0F4
-		float                                 previousUserControlledTimeFraction;  // 0F8
-		std::int32_t                          bufferSize;                          // 0FC
-		std::int32_t                          echoBufferSize;                      // 100
-		bool                                  atEnd;                               // 104
-		bool                                  ignoreStartTime;                     // 105
-		bool                                  pingPongBackward;                    // 106
-		std::uint8_t                          pad107[9];                           // 107
+		hkStringPtr                   animationName;               // 048
+		hkRefPtr<hkbClipTriggerArray> triggers;                    // 050
+		float                         cropStartAmountLocalTime;    // 058
+		float                         cropEndAmountLocalTime;      // 05C
+		float                         startTime;                   // 060
+		float                         playbackSpeed;               // 064
+		float                         enforcedDuration;            // 068
+		float                         userControlledTimeFraction;  // 06C
+#ifndef SKYRIM_SUPPORT_AE
+		std::int16_t animationBindingIndex;  // 070 - SE A0BC66 treats -1 as unbound.
+#else
+		std::uint16_t animationBindingIndex;  // 070
+#endif
+		REX::EnumSet<PlaybackMode, uint8_t>   mode;               // 072
+		std::uint8_t                          flags;              // 073
+		std::uint32_t                         unk74;              // 074
+		hkArray<hkRefVariant>                 animDatas;          // 078
+		hkRefPtr<hkaDefaultAnimationControl>  animationControl;   // 088
+		hkRefPtr<hkbClipTriggerArray>         originalTriggers;   // 090
+		hkaDefaultAnimationControlMapperData* mapperData;         // 098
+		hkaAnimationBinding*                  binding;            // 0A0
+		hkRefVariant                          mirroredAnimation;  // 0A8
+		hkQsTransform                         extractedMotion;    // 0B0
+#ifndef SKYRIM_SUPPORT_AE
+		hkArray<Echo> echos;  // 0E0
+#else
+		hkArray<hkRefVariant> echos;  // 0E0
+#endif
+		float        localTime;                           // 0F0
+		float        time;                                // 0F4
+		float        previousUserControlledTimeFraction;  // 0F8
+		std::int32_t bufferSize;                          // 0FC
+		std::int32_t echoBufferSize;                      // 100
+		bool         atEnd;                               // 104
+		bool         ignoreStartTime;                     // 105
+		bool         pingPongBackward;                    // 106
+		std::uint8_t pad107[9];                           // 107
 	};
+	static_assert(offsetof(hkbClipGenerator, animationBindingIndex) == 0x70);
+	static_assert(offsetof(hkbClipGenerator, flags) == 0x73);
+	static_assert(offsetof(hkbClipGenerator, animDatas) == 0x78);
+	static_assert(offsetof(hkbClipGenerator, echos) == 0xE0);
 	static_assert(sizeof(hkbClipGenerator) == 0x110);
 }

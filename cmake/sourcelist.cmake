@@ -232,6 +232,8 @@ set(SOURCES
 	include/RE/B/BSBatchRenderer.h
 	include/RE/B/BSBitField.h
 	include/RE/B/BSBloodSplatterShaderProperty.h
+	include/RE/B/BSBoneSwitchGenerator.h
+	include/RE/B/BSBoneSwitchGeneratorBoneData.h
 	include/RE/B/BSBound.h
 	include/RE/B/BSCompoundFrustum.h
 	include/RE/B/BSComputeShader.h
@@ -241,6 +243,7 @@ set(SOURCES
 	include/RE/B/BSCullingJob.h
 	include/RE/B/BSCullingProcess.h
 	include/RE/B/BSCyclicBlendTransitionGenerator.h
+	include/RE/B/BSDirectAtModifier.h
 	include/RE/B/BSDirectInputManager.h
 	include/RE/B/BSDismemberSkinInstance.h
 	include/RE/B/BSDistantTreeShaderProperty.h
@@ -248,6 +251,9 @@ set(SOURCES
 	include/RE/B/BSEffectShaderData.h
 	include/RE/B/BSEffectShaderMaterial.h
 	include/RE/B/BSEffectShaderProperty.h
+	include/RE/B/BSEventEveryNEventsModifier.h
+	include/RE/B/BSEventOnDeactivateModifier.h
+	include/RE/B/BSEventOnFalseToTrueModifier.h
 	include/RE/B/BSExtraData.h
 	include/RE/B/BSFaceGenAnimationData.h
 	include/RE/B/BSFaceGenKeyframe.h
@@ -282,8 +288,11 @@ set(SOURCES
 	include/RE/B/BSInputDeviceManager.h
 	include/RE/B/BSInputEventQueue.h
 	include/RE/B/BSInstanceTriShape.h
+	include/RE/B/BSInterpValueModifier.h
 	include/RE/B/BSIntrusiveRefCounted.h
 	include/RE/B/BSInvMarker.h
+	include/RE/B/BSiStateTaggingGenerator.h
+	include/RE/B/BSIsActiveModifier.h
 	include/RE/B/BSJobs.h
 	include/RE/B/BSKeyboardDevice.h
 	include/RE/B/BSLensFlareRenderData.h
@@ -303,10 +312,12 @@ set(SOURCES
 	include/RE/B/BSLightingShaderMaterialParallaxOcc.h
 	include/RE/B/BSLightingShaderMaterialSnow.h
 	include/RE/B/BSLightingShaderProperty.h
+	include/RE/B/BSLookAtModifier.h
 	include/RE/B/BSMasterParticleSystem.h
 	include/RE/B/BSMaterialObject.h
 	include/RE/B/BSMemStorage.h
 	include/RE/B/BSModelDB.h
+	include/RE/B/BSModifyOnceModifier.h
 	include/RE/B/BSMouseDevice.h
 	include/RE/B/BSMultiBound.h
 	include/RE/B/BSMultiBoundAABB.h
@@ -325,6 +336,7 @@ set(SOURCES
 	include/RE/B/BSOcclusionBox.h
 	include/RE/B/BSOcclusionPlane.h
 	include/RE/B/BSOcclusionShape.h
+	include/RE/B/BSOffsetAnimationGenerator.h
 	include/RE/B/BSOrderedNode.h
 	include/RE/B/BSPCGamepadDeviceDelegate.h
 	include/RE/B/BSPCGamepadDeviceHandler.h
@@ -382,6 +394,7 @@ set(SOURCES
 	include/RE/B/BSSoundHandle.h
 	include/RE/B/BSSoundInfo.h
 	include/RE/B/BSSoundMessage.h
+	include/RE/B/BSSpeedSamplerModifier.h
 	include/RE/B/BSStorage.h
 	include/RE/B/BSStream.h
 	include/RE/B/BSString.h
@@ -389,6 +402,8 @@ set(SOURCES
 	include/RE/B/BSStripPSysData.h
 	include/RE/B/BSStripParticleSystem.h
 	include/RE/B/BSSubIndexTriShape.h
+	include/RE/B/BSRagdollContactListenerModifier.h
+	include/RE/B/BSSynchronizedClipGenerator.h
 	include/RE/B/BSSystemFile.h
 	include/RE/B/BSSystemFileStorage.h
 	include/RE/B/BSSystemUtility.h
@@ -1050,19 +1065,24 @@ set(SOURCES
 	include/RE/H/hkaAnimatedReferenceFrame.h
 	include/RE/H/hkaAnimation.h
 	include/RE/H/hkaAnimationBinding.h
+	include/RE/H/hkaAnimationContainer.h
 	include/RE/H/hkaAnimationControl.h
 	include/RE/H/hkaAnnotationTrack.h
 	include/RE/H/hkaBone.h
 	include/RE/H/hkaDefaultAnimationControl.h
 	include/RE/H/hkaRagdollInstance.h
 	include/RE/H/hkaSkeleton.h
+	include/RE/H/hkaSkeletonMapper.h
+	include/RE/H/hkaSkeletonMapperData.h
 	include/RE/H/hkbAnimationBindingSet.h
 	include/RE/H/hkbAssetBundleStringData.h
 	include/RE/H/hkbBehaviorGraph.h
 	include/RE/H/hkbBehaviorGraphData.h
 	include/RE/H/hkbBehaviorGraphInternalState.h
 	include/RE/H/hkbBehaviorGraphStringData.h
+	include/RE/H/hkbBehaviorReferenceGenerator.h
 	include/RE/H/hkbBindable.h
+	include/RE/H/hkbBoneIndexArray.h
 	include/RE/H/hkbBoneWeightArray.h
 	include/RE/H/hkbBlendCurveUtils.h
 	include/RE/H/hkbBlenderGenerator.h
@@ -1075,24 +1095,44 @@ set(SOURCES
 	include/RE/H/hkbCharacterSetup.h
 	include/RE/H/hkbCharacterStringData.h
 	include/RE/H/hkbClipGenerator.h
+	include/RE/H/hkbCompiledExpressionSet.h
 	include/RE/H/hkbContext.h
+	include/RE/H/hkbDampingModifier.h
+	include/RE/H/hkbEvaluateExpressionModifier.h
 	include/RE/H/hkbEvent.h
 	include/RE/H/hkbEventBase.h
+	include/RE/H/hkbEventDrivenModifier.h
+	include/RE/H/hkbEventInfo.h
+	include/RE/H/hkbEventPayload.h
 	include/RE/H/hkbEventQueue.h
 	include/RE/H/hkbEventSequencedData.h
+	include/RE/H/hkbEventsFromRangeModifier.h
+	include/RE/H/hkbExpressionData.h
+	include/RE/H/hkbExpressionDataArray.h
 	include/RE/H/hkbGenerator.h
 	include/RE/H/hkbGeneratorOutput.h
+	include/RE/H/hkbGetUpModifier.h
 	include/RE/H/hkbIntVariableSequencedData.h
+	include/RE/H/hkbKeyframeBonesModifier.h
+	include/RE/H/hkbManualSelectorGenerator.h
 	include/RE/H/hkbModifier.h
 	include/RE/H/hkbModifierGenerator.h
+	include/RE/H/hkbModifierList.h
+	include/RE/H/hkbModifierWrapper.h
 	include/RE/H/hkbNode.h
 	include/RE/H/hkbNodeInfo.h
 	include/RE/H/hkbNodeInternalStateInfo.h
+	include/RE/H/hkbPoseMatchingGenerator.h
+	include/RE/H/hkbPoweredRagdollControlData.h
+	include/RE/H/hkbPoweredRagdollControlsModifier.h
 	include/RE/H/hkbProjectData.h
 	include/RE/H/hkbProjectStringData.h
 	include/RE/H/hkbRagdollDriver.h
 	include/RE/H/hkbRealVariableSequencedData.h
+	include/RE/H/hkbRigidBodyRagdollControlData.h
+	include/RE/H/hkbRigidBodyRagdollControlsModifier.h
 	include/RE/H/hkbRigidBodySetup.h
+	include/RE/H/hkbRotateCharacterModifier.h
 	include/RE/H/hkbShapeSetup.h
 	include/RE/H/hkbSequence.h
 	include/RE/H/hkbSequenceInternalState.h
@@ -1100,8 +1140,11 @@ set(SOURCES
 	include/RE/H/hkbSequencedData.h
 	include/RE/H/hkbStateMachine.h
 	include/RE/H/hkbSymbolIdMap.h
+	include/RE/H/hkbTimerModifier.h
 	include/RE/H/hkbTransitionEffect.h
+	include/RE/H/hkbTwistModifier.h
 	include/RE/H/hkbVariableValueSet.h
+	include/RE/H/hkbWorldFromModelModeData.h
 	include/RE/H/hkp3AxisSweep.h
 	include/RE/H/hkpAabbPhantom.h
 	include/RE/H/hkpAction.h
@@ -1389,6 +1432,7 @@ set(SOURCES
 	include/RE/M/MovementHandler.h
 	include/RE/M/MovementMessage.h
 	include/RE/M/MovementMessageFreezeDirection.h
+	include/RE/M/MovementUtils.h
 	include/RE/M/MoviePlayer.h
 	include/RE/M/MultiBoundMarkerData.h
 	include/RE/N/NativeFunction.h
@@ -2151,6 +2195,7 @@ set(SOURCES
 	src/RE/M/MenuEventHandler.cpp
 	src/RE/M/MessageBoxMenu.cpp
 	src/RE/M/Misc.cpp
+	src/RE/M/MovementUtils.cpp
 	src/RE/N/NativeFunctionBase.cpp
 	src/RE/N/NiAVObject.cpp
 	src/RE/N/NiAlphaProperty.cpp

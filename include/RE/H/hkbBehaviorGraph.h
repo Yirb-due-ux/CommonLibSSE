@@ -49,13 +49,18 @@ namespace RE
 
 		// Returns the runtime clone for a template, or the input node when no clone is required.
 		hkbNode* GetNodeClone(hkbNode* a_nodeTemplate) const;
-		// Returns the template for a runtime clone, or nullptr when unmapped.
+		// SE 9F26C0 returns the input for a non-clone or absent map, and null on a map miss.
 		hkbNode* GetNodeTemplate(hkbNode* a_nodeClone) const;
 		// Returns active-node information for a template or clone, or nullptr when unmapped.
 		hkbNodeInfo*       FindNodeInfoByTemplate(hkbNode* a_nodeTemplate);
 		const hkbNodeInfo* FindNodeInfoByTemplate(hkbNode* a_nodeTemplate) const;
 		hkbNodeInfo*       FindNodeInfoByClone(hkbNode* a_nodeClone);
 		const hkbNodeInfo* FindNodeInfoByClone(hkbNode* a_nodeClone) const;
+
+#ifndef SKYRIM_SUPPORT_AE
+		// Borrowed until the active node list changes. Follow at most one sync redirect.
+		[[nodiscard]] const hkbGeneratorSyncInfo* FindSyncInfoByClone(hkbNode* a_nodeClone) const;
+#endif
 
 		// members
 		REX::EnumSet<VariableMode, std::uint8_t> variableMode;                     // 048

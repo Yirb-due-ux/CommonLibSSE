@@ -1,6 +1,7 @@
 #pragma once
 
 #include "RE/H/hkbBehaviorGraphStringData.h"
+#include "RE/H/hkbEventInfo.h"
 
 namespace RE
 {
@@ -21,7 +22,11 @@ namespace RE
 		hkArray<float>           attributeDefaults;       // 10
 		hkArray<hkbVariableInfo> variableInfos;           // 20
 		hkArray<hkbVariableInfo> characterPropertyInfos;  // 30
-		hkArray<hkbVariableInfo> eventInfos;              // 40
+#ifndef SKYRIM_SUPPORT_AE
+		hkArray<hkbEventInfo> eventInfos;  // 40 - SE reflection 1704508
+#else
+		hkArray<hkbVariableInfo> eventInfos;  // 40
+#endif
 		// SE reflection 1704530/1704558 and A234B0: two separate arrays, indexed by root word.
 		hkArray<hkbVariableValue>            wordMinVariableValues;  // 50
 		hkArray<hkbVariableValue>            wordMaxVariableValues;  // 60
@@ -29,6 +34,7 @@ namespace RE
 		hkRefPtr<hkbBehaviorGraphStringData> stringData;             // 78
 	};
 	static_assert(offsetof(hkbBehaviorGraphData, variableInfos) == 0x20);
+	static_assert(offsetof(hkbBehaviorGraphData, eventInfos) == 0x40);
 	static_assert(offsetof(hkbBehaviorGraphData, wordMinVariableValues) == 0x50);
 	static_assert(offsetof(hkbBehaviorGraphData, wordMaxVariableValues) == 0x60);
 	static_assert(offsetof(hkbBehaviorGraphData, stringData) == 0x78);

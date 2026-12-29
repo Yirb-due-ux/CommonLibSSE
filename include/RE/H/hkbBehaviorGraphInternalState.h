@@ -16,6 +16,9 @@ namespace RE
 		inline static constexpr auto VTABLE = VTABLE_hkbBehaviorGraphInternalState;
 
 		hkbBehaviorGraphInternalState();
+		// The native destructor (SE A04320) releases the entries and the array storage.
+		hkbBehaviorGraphInternalState(const hkbBehaviorGraphInternalState&) = delete;
+		hkbBehaviorGraphInternalState& operator=(const hkbBehaviorGraphInternalState&) = delete;
 		~hkbBehaviorGraphInternalState() override;  // 00
 
 		// members

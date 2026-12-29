@@ -1,6 +1,7 @@
 #pragma once
 
 #include "RE/H/hkArray.h"
+#include "RE/H/hkPointerMap.h"
 #include "RE/H/hkRefPtr.h"
 #include "RE/H/hkRefVariant.h"
 #include "RE/H/hkReferencedObject.h"
@@ -207,6 +208,24 @@ namespace RE
 		void UpdateSync(const hkbContext& a_context, hkbNodeInfo& a_info) override;  // 19
 		void StartEcho(float a_duration) override;                                   // 1B
 
+#ifndef SKYRIM_SUPPORT_AE
+		// SE A1CCF2: the low bit records whether the state was entered.
+		[[nodiscard]] std::uint16_t GetCurrentStateIndex() const noexcept
+		{
+			return static_cast<std::uint16_t>(currentStateIndexAndEntered >> 1);
+		}
+
+		// SE A18A90 handles state zero separately. Other keys are unshifted.
+		[[nodiscard]] std::int32_t GetStateIndex(std::int32_t a_stateID) const noexcept
+		{
+			if (a_stateID == 0) {
+				return !states.empty() && states[0] && states[0]->stateID == 0 ? 0 : -1;
+			}
+
+			return stateIDToIndexMap ? stateIDToIndexMap->GetWithDefault(a_stateID, -1) : -1;
+		}
+#endif
+
 		// members
 		hkbEvent                                                   eventToSendWhenStateOrTransitionChanges;  // 048
 		hkRefPtr<hkbStateChooser>                                  startStateChooser;                        // 060
@@ -227,20 +246,27 @@ namespace RE
 		std::uint32_t                                              pad44;                                    // 08C
 		hkArray<StateInfo*>                                        states;                                   // 090
 		hkRefPtr<TransitionInfoArray>                              wildcardTransitions;                      // 0A0
-		hkRefVariant                                               stateIDToIndexMap;                        // 0A8
-		hkArray<ActiveTransitionInfo>                              activeTransitions;                        // 0B0
-		hkArray<std::uint8_t>                                      transitionFlags;                          // 0C0
-		hkArray<std::uint8_t>                                      wildcardTransitionFlags;                  // 0D0
-		hkArray<DelayedTransitionInfo>                             delayedTransitions;                       // 0E0
-		float                                                      timeInState;                              // 0F0
-		float                                                      lastLocalTime;                            // 0F4
-		std::int32_t                                               previousStateID;                          // 0F8
-		std::int32_t                                               nextStartStateIndexOverride;              // 0FC
-		bool                                                       stateOrTransitionChanged;                 // 100
-		bool                                                       echoNextUpdate;                           // 101
-		std::uint16_t                                              currentStateIndexAndEntered;              // 102
-		std::uint32_t                                              pad0BC;                                   // 104
+#ifndef SKYRIM_SUPPORT_AE
+		hkPointerMap<std::int32_t, std::int32_t>* stateIDToIndexMap;  // 0A8
+#else
+		hkRefVariant stateIDToIndexMap;  // 0A8
+#endif
+		hkArray<ActiveTransitionInfo>  activeTransitions;            // 0B0
+		hkArray<std::uint8_t>          transitionFlags;              // 0C0
+		hkArray<std::uint8_t>          wildcardTransitionFlags;      // 0D0
+		hkArray<DelayedTransitionInfo> delayedTransitions;           // 0E0
+		float                          timeInState;                  // 0F0
+		float                          lastLocalTime;                // 0F4
+		std::int32_t                   previousStateID;              // 0F8
+		std::int32_t                   nextStartStateIndexOverride;  // 0FC
+		bool                           stateOrTransitionChanged;     // 100
+		bool                           echoNextUpdate;               // 101
+		std::uint16_t                  currentStateIndexAndEntered;  // 102
+		std::uint32_t                  pad0BC;                       // 104
 	};
+	static_assert(offsetof(hkbStateMachine, states) == 0x90);
+	static_assert(offsetof(hkbStateMachine, stateIDToIndexMap) == 0xA8);
+	static_assert(offsetof(hkbStateMachine, currentStateIndexAndEntered) == 0x102);
 	static_assert(offsetof(hkbStateMachine, activeTransitions) == 0xB0);
 	static_assert(offsetof(hkbStateMachine, transitionFlags) == 0xC0);
 	static_assert(offsetof(hkbStateMachine, wildcardTransitionFlags) == 0xD0);

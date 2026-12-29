@@ -1,6 +1,7 @@
 #pragma once
 
 #include "RE/H/hkRefPtr.h"
+#include "RE/H/hkbEventPayload.h"
 
 namespace RE
 {
@@ -19,5 +20,7 @@ namespace RE
 		std::uint32_t             pad04;    // 04
 		hkRefPtr<hkbEventPayload> payload;  // 08
 	};
+	static_assert(offsetof(hkbEventBase, id) == 0);
+	static_assert(offsetof(hkbEventBase, payload) == 0x08);
 	static_assert(sizeof(hkbEventBase) == 0x10);
 }
