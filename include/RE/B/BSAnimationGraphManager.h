@@ -75,12 +75,12 @@ namespace RE
 		static_assert(sizeof(AnimationVariable) == 0x10);
 
 #ifndef SKYRIM_SUPPORT_AE
-		// Borrow a slot while dependentManagerLock protects the array. The tag controls
-		// channel linking, not ownership (SE AE3280, AE2E13 and AE1CD0).
+		// Borrow the slot under dependentManagerLock. SE AE35A7 stores the link request
+		// even for an empty channel list (AE40DA). AE1CD0 releases either kind of slot.
 		class DependentManager
 		{
 		public:
-			[[nodiscard]] bool QChannelsLinked() const noexcept { return (taggedPointer & 1) != 0; }
+			[[nodiscard]] bool HasChannelLinkFlag() const noexcept { return (taggedPointer & 1) != 0; }
 
 			[[nodiscard]] BSAnimationGraphManager* get() const noexcept
 			{

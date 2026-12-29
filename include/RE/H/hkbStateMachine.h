@@ -209,7 +209,8 @@ namespace RE
 		void StartEcho(float a_duration) override;                                   // 1B
 
 #ifndef SKYRIM_SUPPORT_AE
-		// SE A1CCF2: the low bit records whether the state was entered.
+		// SE A1CCF2 drops the entered bit. A failed lookup can leave 0x7FFF
+		// after unpacking (A1D564). Check against states.size() before indexing.
 		[[nodiscard]] std::uint16_t GetCurrentStateIndex() const noexcept
 		{
 			return static_cast<std::uint16_t>(currentStateIndexAndEntered >> 1);

@@ -15,7 +15,8 @@ namespace RE
 			kNull = static_cast<std::underlying_type_t<SystemEventIDs>>(-1)
 		};
 
-		// members
+		// Inspect queued events by reference. SE A3CF9C borrows the payload for
+		// dispatch. Only the owning event property manages that reference.
 		SystemEventIDs            id;       // 00
 		std::uint32_t             pad04;    // 04
 		hkRefPtr<hkbEventPayload> payload;  // 08

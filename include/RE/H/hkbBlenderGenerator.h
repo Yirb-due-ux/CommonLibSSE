@@ -18,9 +18,10 @@ namespace RE
 		// members
 #ifndef SKYRIM_SUPPORT_AE
 		// ALIGN_16 on the first child member (SE 170A770).
-		alignas(16)
+		alignas(16) hkRefPtr<hkbGenerator> generator;  // 30
+#else
+		hkRefPtr<hkbGenerator> generator;  // 30
 #endif
-			hkRefPtr<hkbGenerator> generator;               // 30
 		hkRefPtr<hkbBoneWeightArray> boneWeights;           // 38
 		float                        weight;                // 40
 		float                        worldFromModelWeight;  // 44

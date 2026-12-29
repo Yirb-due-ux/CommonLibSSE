@@ -90,7 +90,8 @@ namespace RE::MovementUtils
 		// SE 10FA260 preserves both signs at exactly half a turn.
 		if (std::abs(a_deltaAngle) > pi) {
 			const auto remainder = std::fmod(a_deltaAngle + pi, 2.0f * pi);
-			a_deltaAngle = remainder < 0.0f ? remainder + pi : remainder - pi;
+			// At a negative whole turn fmod can produce -0. SE 10FA2B5 uses the original sign.
+			a_deltaAngle = a_deltaAngle < 0.0f ? remainder + pi : remainder - pi;
 		}
 		return a_deltaAngle / a_deltaTime;
 	}
@@ -111,7 +112,7 @@ namespace RE::MovementUtils
 	{
 		// SE 10FA6A0 uses the 3D length for gait and only X/Y for directional weights.
 		const float length = a_direction.Length();
-		if (length == 0.0f) {
+		if (!(length > 0.0f)) {
 			a_walk = a_limits.speeds[Direction::kForward][walk];
 			a_run = a_limits.speeds[Direction::kForward][run];
 			return 0.0f;
@@ -123,12 +124,16 @@ namespace RE::MovementUtils
 		const auto  scale = 1.0f / (x + y);
 		const auto& lateral = a_limits.speeds[a_direction.x >= 0.0f ? Direction::kRight : Direction::kLeft];
 		const auto& longitudinal = a_limits.speeds[a_direction.y < 0.0f ? Direction::kBack : Direction::kForward];
+		// SE 10FA788 blends each axis before applying the directional weights. The
+		// return value is independent of the two outputs even when they share storage.
+		const auto runWeight = std::clamp(length - 1.0f, 0.0f, 1.0f);
+		const auto walkWeight = length <= 1.0f ? length : 1.0f - runWeight;
+		const auto lateralSpeed = lateral[walk] * walkWeight + lateral[run] * runWeight;
+		const auto forwardSpeed = longitudinal[walk] * walkWeight + longitudinal[run] * runWeight;
+		const auto speed = (forwardSpeed * y + lateralSpeed * x) * scale;
 		a_walk = (lateral[walk] * x + longitudinal[walk] * y) * scale;
 		a_run = (lateral[run] * x + longitudinal[run] * y) * scale;
-		if (length <= 1.0f) {
-			return length * a_walk;
-		}
-		return length >= 2.0f ? a_run : (2.0f - length) * a_walk + (length - 1.0f) * a_run;
+		return speed;
 	}
 
 	float ComputeCurrentSpeedForDirection(NiPoint3 a_velocity, const Limits& a_limits)
