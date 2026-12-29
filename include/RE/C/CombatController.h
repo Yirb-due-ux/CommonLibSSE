@@ -6,6 +6,7 @@
 #include "RE/B/BSTArray.h"
 #ifndef SKYRIM_SUPPORT_AE
 #	include "RE/C/CombatArea.h"
+#	include "RE/C/CombatBlackboard.h"
 #	include "RE/C/CombatGroup.h"
 #	include "RE/C/CombatTargetSelector.h"
 #endif
@@ -52,6 +53,35 @@ namespace RE
 			using func_t = decltype(&CombatController::CheckMovement);
 			static REL::Relocation<func_t> func{ REL::ID(32512) };  // CombatController::CheckMovement, SE 0x4FFA60
 			return func(this, a_location, a_radius);
+		}
+
+		// Call during combat updates with a live attacker, a positive finite prediction speed and a
+		// separate destination with nonzero displacement. Even failure can overwrite the destination.
+		// A negative minimum rejects area misses and predicted collisions, even at the endpoint.
+		// Unobstructed paths need not reach the minimum.
+		[[nodiscard]] bool CheckStraightPath(NiPoint3& a_destination, float a_speed, float a_minDistance = -1.0f) const
+		{
+			using func_t = decltype(&CombatController::CheckStraightPath);
+			static REL::Relocation<func_t> func{ REL::ID(32513) };  // CombatController::CheckStraightPath, SE 0x4FFA90
+			return func(this, a_destination, a_speed, a_minDistance);
+		}
+
+		// Both target checks require a live target and blackboard during combat updates.
+		// Area rejection overwrites TargetUnreachableDistance with the radius. Success leaves it alone.
+		[[nodiscard]] bool CheckTargetReachable(float a_radius)
+		{
+			using func_t = decltype(&CombatController::CheckTargetReachable);
+			static REL::Relocation<func_t> func{ REL::ID(32514) };  // CombatController::CheckTargetReachable, SE 0x4FFC10
+			return func(this, a_radius);
+		}
+
+		// Rejects radii below the shared threshold before testing the target against the current area.
+		// Neither target check performs a path search.
+		[[nodiscard]] bool IsTargetReachable(float a_radius) const
+		{
+			using func_t = decltype(&CombatController::IsTargetReachable);
+			static REL::Relocation<func_t> func{ REL::ID(32515) };  // CombatController::IsTargetReachable, SE 0x4FFD40
+			return func(this, a_radius);
 		}
 
 		// Visits every area. The attacker, target and inventory must still be live.
@@ -138,6 +168,7 @@ namespace RE
 	static_assert(offsetof(CombatController, combatGroup) == 0x00);
 	static_assert(offsetof(CombatController, state) == 0x08);
 	static_assert(offsetof(CombatController, inventory) == 0x10);
+	static_assert(offsetof(CombatController, blackboard) == 0x18);
 	static_assert(offsetof(CombatController, attackerHandle) == 0x28);
 	static_assert(offsetof(CombatController, targetHandle) == 0x2C);
 	static_assert(offsetof(CombatController, combatStyle) == 0x38);

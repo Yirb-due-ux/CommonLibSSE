@@ -550,6 +550,7 @@
 #ifndef SKYRIM_SUPPORT_AE
 #	include "RE/C/CombatBehaviorTreeValueNode.h"
 #	include "RE/C/CombatBehaviorTreeWrapperNode.h"
+#	include "RE/C/CombatBlackboard.h"
 #endif
 #include "RE/C/CombatController.h"
 #include "RE/C/CombatGroup.h"

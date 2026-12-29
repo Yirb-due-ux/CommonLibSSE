@@ -25,7 +25,8 @@ namespace RE
 		// The location overload also checks the space. Touching spheres do not intersect here.
 		[[nodiscard]] virtual bool IntersectsLocation(const BGSWorldLocation& a_location, float a_radius) const = 0;  // 05
 		[[nodiscard]] virtual bool IntersectsPosition(const NiPoint3& a_position, float a_radius) const = 0;          // 06
-		// True only if the original endpoint was inside. On failure the endpoint may be reset to the start.
+		// True only if the original endpoint was inside. Failure may clip the endpoint or reset it to the start.
+		// Use a separate endpoint. A zero-length segment on or outside the sphere can write NaNs.
 		[[nodiscard]] virtual bool                    ClipEndpoint(const NiPoint3& a_start, NiPoint3& a_end) const = 0;  // 07
 		[[nodiscard]] virtual const BGSWorldLocation& GetCenter() const = 0;                                             // 08
 		[[nodiscard]] virtual float                   GetRadius() const = 0;                                             // 09
