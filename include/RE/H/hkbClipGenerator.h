@@ -39,6 +39,10 @@ namespace RE
 		inline static constexpr auto VTABLE = VTABLE_hkbClipGenerator;
 
 #ifndef SKYRIM_SUPPORT_AE
+		// SE A0BB10 frees 0xE0 bytes per capacity unit. The element layout is unknown.
+		// Keep the array header readable without allowing hkRefVariant pointer arithmetic.
+		struct AnimData;
+
 		// SE 17080F0. Keep flags byte-compatible with existing callers.
 		enum Flag : std::uint8_t
 		{
@@ -133,10 +137,14 @@ namespace RE
 #else
 		std::uint16_t animationBindingIndex;  // 070
 #endif
-		REX::EnumSet<PlaybackMode, uint8_t>   mode;               // 072
-		std::uint8_t                          flags;              // 073
-		std::uint32_t                         unk74;              // 074
-		hkArray<hkRefVariant>                 animDatas;          // 078
+		REX::EnumSet<PlaybackMode, uint8_t> mode;   // 072
+		std::uint8_t                        flags;  // 073
+		std::uint32_t                       unk74;  // 074
+#ifndef SKYRIM_SUPPORT_AE
+		hkArray<AnimData> animDatas;  // 078
+#else
+		hkArray<hkRefVariant> animDatas;  // 078
+#endif
 		hkRefPtr<hkaDefaultAnimationControl>  animationControl;   // 088
 		hkRefPtr<hkbClipTriggerArray>         originalTriggers;   // 090
 		hkaDefaultAnimationControlMapperData* mapperData;         // 098
