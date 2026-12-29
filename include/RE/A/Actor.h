@@ -552,9 +552,14 @@ namespace RE
 		void               AllowBleedoutDialogue(bool a_canTalk);
 		void               AllowPCDialogue(bool a_talk);
 		ACTOR_LOS_LOCATION CalculateLOS(Actor* a_target, float a_viewCone);
-		NiAVObject*        CalculateLOS(const NiPoint3& a_targetPosition, const NiPoint3& a_rayHitPosition, float a_viewCone);
-		NiPoint3           CalculateLOSLocation(ACTOR_LOS_LOCATION a_location);
-		bool               CanAttackActor(Actor* a_actor);
+#ifdef SKYRIM_SUPPORT_AE
+		NiAVObject* CalculateLOS(const NiPoint3& a_targetPosition, const NiPoint3& a_rayHitPosition, float a_viewCone);
+#else
+		// The hit position is written on a hit. A null result can also indicate early rejection.
+		NiAVObject* CalculateLOS(const NiPoint3& a_targetPosition, NiPoint3& a_rayHitPosition, float a_viewCone);
+#endif
+		NiPoint3 CalculateLOSLocation(ACTOR_LOS_LOCATION a_location);
+		bool     CanAttackActor(Actor* a_actor);
 #ifndef SKYRIM_SUPPORT_AE
 		bool IsAllowedToFly() const;
 		// Race capability, independent of the actor's current swimming state.

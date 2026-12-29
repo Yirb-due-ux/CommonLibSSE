@@ -142,12 +142,21 @@ namespace RE
 		return func(this, a_target, a_viewCone);
 	}
 
+#ifdef SKYRIM_SUPPORT_AE
 	NiAVObject* Actor::CalculateLOS(const NiPoint3& a_targetPosition, const NiPoint3& a_rayHitPosition, float a_viewCone)
 	{
 		using func_t = NiAVObject*(Actor*, const NiPoint3&, const NiPoint3&, float);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(36754, 37770) };
 		return func(this, a_targetPosition, a_rayHitPosition, a_viewCone);
 	}
+#else
+	NiAVObject* Actor::CalculateLOS(const NiPoint3& a_targetPosition, NiPoint3& a_rayHitPosition, float a_viewCone)
+	{
+		using func_t = NiAVObject*(Actor*, const NiPoint3&, NiPoint3&, float);
+		static REL::Relocation<func_t> func{ REL::ID(36754) };  // Actor::CalculateLOS, SE 0x5FD2C0
+		return func(this, a_targetPosition, a_rayHitPosition, a_viewCone);
+	}
+#endif
 
 	NiPoint3 Actor::CalculateLOSLocation(ACTOR_LOS_LOCATION a_location)
 	{
@@ -445,9 +454,15 @@ namespace RE
 
 	void Actor::GetCollisionFilterInfo(CFilter& a_outCollisionFilterInfo)
 	{
+#ifdef SKYRIM_SUPPORT_AE
 		using func_t = decltype(&Actor::GetCollisionFilterInfo);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(36559, 37560) };
 		return func(this, a_outCollisionFilterInfo);
+#else
+		using func_t = CFilter*(Actor*, CFilter*);
+		static REL::Relocation<func_t> func{ REL::ID(36559) };  // Actor::GetCollisionFilterInfo, SE 0x5EBD90
+		func(this, std::addressof(a_outCollisionFilterInfo));
+#endif
 	}
 
 	NiPointer<Actor> Actor::GetCommandingActor() const
@@ -605,6 +620,7 @@ namespace RE
 
 	float Actor::GetHeight()
 	{
+#ifdef SKYRIM_SUPPORT_AE
 		const auto min = GetBoundMin();
 		const auto max = GetBoundMax();
 		const auto diff = max.z - min.z;
@@ -621,6 +637,12 @@ namespace RE
 		} else {
 			return cachedHeight;
 		}
+#else
+		// The high-process cache is checked before querying bounds or scale.
+		using func_t = decltype(&Actor::GetHeight);
+		static REL::Relocation<func_t> func{ REL::ID(36448) };  // Actor::GetHeight, SE 0x5E1300
+		return func(this);
+#endif
 	}
 
 	HighProcessData* Actor::GetHighProcess() const
