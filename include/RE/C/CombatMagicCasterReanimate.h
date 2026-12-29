@@ -1,6 +1,7 @@
 #pragma once
 
 #include "RE/B/BSPointerHandle.h"
+#include "RE/C/CombatAimController.h"
 #include "RE/C/CombatMagicCaster.h"
 
 namespace RE
@@ -14,14 +15,18 @@ namespace RE
 		~CombatMagicCasterReanimate() override;  // 00
 
 		// override (CombatMagicCaster)
-		std::uint32_t                 GetObjectType() override;                                                     // 02
-		void                          SaveGame(BGSSaveGameBuffer* a_buf) override;                                  // 03
-		void                          LoadGame(BGSLoadGameBuffer* a_buf) override;                                  // 04
-		CombatInventoryItem::CATEGORY GetCategory() override;                                                       // 05
-		bool                          CheckStartCast(CombatController* a_combatController) override;                // 06
-		void*                         GetMagicTarget(CombatController* a_combatController) const override;          // 0A
-		void                          NotifyStopCast(CombatController* a_combatController) override;                // 0C
-		void                          SetupAimController(CombatProjectileAimController* a_aimController) override;  // 0D
+		std::uint32_t                 GetObjectType() override;                                       // 02
+		void                          SaveGame(BGSSaveGameBuffer* a_buf) override;                    // 03
+		void                          LoadGame(BGSLoadGameBuffer* a_buf) override;                    // 04
+		CombatInventoryItem::CATEGORY GetCategory() override;                                         // 05
+		bool                          CheckStartCast(CombatController* a_combatController) override;  // 06
+#ifdef SKYRIM_SUPPORT_AE
+		void* GetMagicTarget(CombatController* a_combatController) const override;  // 0A
+#else
+		Target GetMagicTarget(CombatController* a_combatController) const override;  // 0A
+#endif
+		void NotifyStopCast(CombatController* a_combatController) override;                // 0C
+		void SetupAimController(CombatProjectileAimController* a_aimController) override;  // 0D
 
 		// members
 		NiPointer<CombatProjectileAimController> aimController;    // 20
