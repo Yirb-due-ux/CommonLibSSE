@@ -13,10 +13,10 @@ namespace RE
 
 	class hkpCollisionFilter :
 		public hkReferencedObject,             // 00
-		public hkpCollidableCollidableFilter,  // 08
-		public hkpShapeCollectionFilter,       // 10
-		public hkpRayShapeCollectionFilter,    // 18
-		public hkpRayCollidableFilter          // 20
+		public hkpCollidableCollidableFilter,  // 10
+		public hkpShapeCollectionFilter,       // 18
+		public hkpRayShapeCollectionFilter,    // 20
+		public hkpRayCollidableFilter          // 28
 	{
 	public:
 		inline static constexpr auto RTTI = RTTI_hkpCollisionFilter;

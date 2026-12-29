@@ -15,7 +15,11 @@ namespace RE
 		inline static constexpr auto VTABLE = VTABLE_hkpRayShapeCollectionFilter;
 
 		// add
+#ifdef SKYRIM_SUPPORT_AE
 		virtual bool IsCollisionEnabled(const hkpShapeRayCastInput& a_input, const hkpShapeContainer& a_container, hkpShapeKey a_key) const = 0;  // 00
+#else
+		virtual hkBool IsCollisionEnabled(const hkpShapeRayCastInput& a_input, const hkpShape& a_shape, const hkpShapeContainer& a_container, hkpShapeKey a_key) const = 0;  // 00
+#endif
 
 		virtual ~hkpRayShapeCollectionFilter();  // 01
 	};

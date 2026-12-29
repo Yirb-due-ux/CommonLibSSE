@@ -5,6 +5,24 @@ namespace RE
 	using hkObjectIndex = std::uint16_t;
 	using hkTime = float;
 
+#ifndef SKYRIM_SUPPORT_AE
+	// SE member functions return this byte through a caller-provided buffer in RDX.
+	class hkBool
+	{
+	public:
+		constexpr hkBool() noexcept = default;
+
+		constexpr hkBool(bool a_value) noexcept :
+			value(static_cast<std::uint8_t>(a_value))
+		{}
+
+		[[nodiscard]] constexpr operator bool() const noexcept { return value != 0; }
+
+		std::uint8_t value{ 0 };
+	};
+	static_assert(sizeof(hkBool) == 0x1);
+#endif
+
 	enum class hkResult
 	{
 		kSuccess = 0,
@@ -19,7 +37,7 @@ namespace RE
 		explicit hkHalf(const float& a_val);
 
 		hkHalf& operator=(const float& a_val);
-		operator float() const;
+				operator float() const;
 
 	protected:
 		void                SetFloat(const float& a_val);
