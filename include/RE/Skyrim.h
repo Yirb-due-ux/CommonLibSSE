@@ -549,6 +549,8 @@
 #include "RE/C/CombatBehaviorTreeManager.h"
 #include "RE/C/CombatBehaviorTreeNode.h"
 #ifndef SKYRIM_SUPPORT_AE
+#	include "RE/C/CombatBehaviorContextSearch.h"
+#	include "RE/C/CombatBehaviorTreeConditionalNode.h"
 #	include "RE/C/CombatBehaviorTreeValueNode.h"
 #	include "RE/C/CombatBehaviorTreeWrapperNode.h"
 #	include "RE/C/CombatBlackboard.h"

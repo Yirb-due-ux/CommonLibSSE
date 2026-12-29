@@ -86,6 +86,15 @@ namespace RE
 		return func(a_editorID);
 	}
 
+#ifndef SKYRIM_SUPPORT_AE
+	bool RandomBoolChance(float a_chance)
+	{
+		using func_t = decltype(&RandomBoolChance);
+		static REL::Relocation<func_t> func{ REL::ID(26009) };  // RandomBoolChance, SE 0x3C66A0
+		return func(a_chance);
+	}
+#endif
+
 	void ShakeCamera(float a_strength, const NiPoint3& a_position, float a_duration)
 	{
 		using func_t = decltype(&ShakeCamera);
