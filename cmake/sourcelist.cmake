@@ -544,6 +544,8 @@ set(SOURCES
 	include/RE/C/CombatBehaviorTreeLinkNode.h
 	include/RE/C/CombatBehaviorTreeManager.h
 	include/RE/C/CombatBehaviorTreeNode.h
+	include/RE/C/CombatBehaviorTreeValueNode.h
+	include/RE/C/CombatBehaviorTreeWrapperNode.h
 	include/RE/C/CombatController.h
 	include/RE/C/CombatGroup.h
 	include/RE/C/CombatGroupDetectionListener.h
