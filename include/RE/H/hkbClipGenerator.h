@@ -90,6 +90,35 @@ namespace RE
 		void SetLocalTime(float a_time) override;                                    // 1A
 		void StartEcho(float a_duration) override;                                   // 1B
 
+#ifndef SKYRIM_SUPPORT_AE
+		// SE A0D770 uses the control's binding and crop amounts. Before activation
+		// the native function has no valid input. Treat that case as zero duration.
+		[[nodiscard]] float GetDurationLocalTime() const noexcept
+		{
+			const auto* control = animationControl.get();
+			if (!control) {
+				return 0.0f;
+			}
+
+			const auto* activeBinding = control->binding;
+			const auto* animation = activeBinding ? activeBinding->animation.get() : nullptr;
+			const float duration = animation ? animation->duration : 0.01333f;  // SE 171DA84
+			const float cropped = duration - (control->cropEndAmountLocalTime + control->cropStartAmountLocalTime);
+			return cropped > 0.0f ? cropped : 0.0f;
+		}
+
+		// SE A0E680 converts enforced playback seconds into a local clip offset.
+		[[nodiscard]] float GetLocalStartOffset() const noexcept
+		{
+			if (!animationControl) {
+				return 0.0f;
+			}
+			const float duration = GetDurationLocalTime();
+			const float offset = enforcedDuration > 0.0f ? (startTime / enforcedDuration) * duration : startTime;
+			return offset < duration ? offset : duration;
+		}
+#endif
+
 		// members
 		hkStringPtr                   animationName;               // 048
 		hkRefPtr<hkbClipTriggerArray> triggers;                    // 050
@@ -129,6 +158,10 @@ namespace RE
 		bool         pingPongBackward;                    // 106
 		std::uint8_t pad107[9];                           // 107
 	};
+	static_assert(offsetof(hkbClipGenerator, startTime) == 0x60);
+	static_assert(offsetof(hkbClipGenerator, enforcedDuration) == 0x68);
+	static_assert(offsetof(hkbClipGenerator, animationControl) == 0x88);
+	static_assert(offsetof(hkbClipGenerator, mapperData) == 0x98);
 	static_assert(offsetof(hkbClipGenerator, animationBindingIndex) == 0x70);
 	static_assert(offsetof(hkbClipGenerator, flags) == 0x73);
 	static_assert(offsetof(hkbClipGenerator, animDatas) == 0x78);

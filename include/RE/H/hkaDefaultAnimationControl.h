@@ -53,4 +53,9 @@ namespace RE
 		hkArray<hkaDefaultAnimationControlListener> defaultListeners;          // A8
 		hkaDefaultAnimationControlMapperData*       mapper;                    // B8
 	};
+#ifndef SKYRIM_SUPPORT_AE
+	static_assert(offsetof(hkaDefaultAnimationControl, binding) == 0x38);
+	static_assert(offsetof(hkaDefaultAnimationControl, cropStartAmountLocalTime) == 0x9C);
+	static_assert(offsetof(hkaDefaultAnimationControl, cropEndAmountLocalTime) == 0xA0);
+#endif
 }

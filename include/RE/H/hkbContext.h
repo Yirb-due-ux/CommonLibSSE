@@ -13,11 +13,16 @@ namespace RE
 	{
 	public:
 		// members
-		hkbCharacter*                         character;         // 00
-		hkbBehaviorGraph*                     behavior;          // 08
-		hkRefVariant                          nodeToIndexMap;    // 10 hkPointerMap<const hkbNode*, int>
-		hkbEventQueue*                        eventQueue;        // 18
+		hkbCharacter*     character;       // 00
+		hkbBehaviorGraph* behavior;        // 08
+		hkRefVariant      nodeToIndexMap;  // 10 hkPointerMap<const hkbNode*, int>
+		hkbEventQueue*    eventQueue;      // 18
+#ifndef SKYRIM_SUPPORT_AE
+		// SE 9FE879 copies one pointer from the parent to all character contexts. Its type is unknown.
+		void* sharedEventQueue;  // 20
+#else
 		hkaDefaultAnimationControlMapperData* sharedEventQueue;  // 20
+#endif
 #ifdef SKYRIM_SUPPORT_AE
 		hkRefPtr<hkbGeneratorOutputListener> generatorOutputListener;  // 28
 #else
@@ -31,6 +36,7 @@ namespace RE
 		hkRefVariant          animationCache;            // 48
 	};
 	static_assert(offsetof(hkbContext, character) == 0x00);
+	static_assert(offsetof(hkbContext, sharedEventQueue) == 0x20);
 	static_assert(offsetof(hkbContext, generatorOutputListener) == 0x28);
 	static_assert(sizeof(hkbContext) == 0x50);
 }

@@ -496,6 +496,7 @@ set(SOURCES
 	include/RE/B/bhkCollisionObject.h
 	include/RE/B/bhkCompressedMeshShape.h
 	include/RE/B/bhkCompressedMeshShapeData.h
+	include/RE/B/bhkConstraint.h
 	include/RE/B/bhkContactListener.h
 	include/RE/B/bhkEntity.h
 	include/RE/B/bhkListShape.h
@@ -505,6 +506,7 @@ set(SOURCES
 	include/RE/B/bhkPCollisionObject.h
 	include/RE/B/bhkPhantom.h
 	include/RE/B/bhkPickData.h
+	include/RE/B/bhkPrismaticConstraint.h
 	include/RE/B/bhkRefObject.h
 	include/RE/B/bhkRigidBody.h
 	include/RE/B/bhkRigidBodyT.h
@@ -1070,6 +1072,7 @@ set(SOURCES
 	include/RE/H/hkaAnnotationTrack.h
 	include/RE/H/hkaBone.h
 	include/RE/H/hkaDefaultAnimationControl.h
+	include/RE/H/hkaDefaultAnimationControlMapperData.h
 	include/RE/H/hkaRagdollInstance.h
 	include/RE/H/hkaSkeleton.h
 	include/RE/H/hkaSkeletonMapper.h
@@ -1430,9 +1433,13 @@ set(SOURCES
 	include/RE/M/MovementControllerAI.h
 	include/RE/M/MovementControllerNPC.h
 	include/RE/M/MovementHandler.h
+	include/RE/M/MovementHandlerAgentUpdateDataSmallDelta.h
+	include/RE/M/MovementHandlerOutputDataSmallDelta.h
 	include/RE/M/MovementMessage.h
 	include/RE/M/MovementMessageFreezeDirection.h
+	include/RE/M/MovementTweenerAgentOutputData.h
 	include/RE/M/MovementUtils.h
+	include/RE/M/MovementVector.h
 	include/RE/M/MoviePlayer.h
 	include/RE/M/MultiBoundMarkerData.h
 	include/RE/N/NativeFunction.h
@@ -1503,7 +1510,9 @@ set(SOURCES
 	include/RE/N/NiPoint2.h
 	include/RE/N/NiPoint3.h
 	include/RE/N/NiPointLight.h
+	include/RE/N/NiPosKey.h
 	include/RE/N/NiProperty.h
+	include/RE/N/NiQuatTransform.h
 	include/RE/N/NiQuaternion.h
 	include/RE/N/NiRTTI.h
 	include/RE/N/NiRect.h
@@ -1519,6 +1528,7 @@ set(SOURCES
 	include/RE/N/NiStringsExtraData.h
 	include/RE/N/NiSwitchNode.h
 	include/RE/N/NiSystem.h
+	include/RE/N/NiRotKey.h
 	include/RE/N/NiTArray.h
 	include/RE/N/NiTCollection.h
 	include/RE/N/NiTDefaultAllocator.h
@@ -1535,6 +1545,8 @@ set(SOURCES
 	include/RE/N/NiTexture.h
 	include/RE/N/NiTimeController.h
 	include/RE/N/NiTransform.h
+	include/RE/N/NiTransformData.h
+	include/RE/N/NiTransformInterpolator.h
 	include/RE/N/NiTriBasedGeometry.h
 	include/RE/N/NiTriShape.h
 	include/RE/N/NiVisibleArray.h

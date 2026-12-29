@@ -5,6 +5,10 @@
 namespace RE
 {
 	class NiPoint3;
+	namespace Movement
+	{
+		struct MaxSpeeds;
+	}
 
 	class IMovementState : public IMovementInterface
 	{
@@ -15,25 +19,38 @@ namespace RE
 		~IMovementState() override;  // 00
 
 		// add
-		virtual void  Unk_01(void) = 0;                                 // 01
-		virtual void  Unk_02(void) = 0;                                 // 02
-		virtual void  Unk_03(void) = 0;                                 // 03
-		virtual void  Unk_04(void) = 0;                                 // 04
-		virtual float DoGetMovementSpeed() = 0;                         // 05
-		virtual float DoGetRotationSpeed() = 0;                         // 06
-		virtual void  Unk_07(void) = 0;                                 // 07
-		virtual void  Unk_08(void) = 0;                                 // 08
-		virtual void  DoGetMovementRotation(NiPoint3& a_rotation) = 0;  // 09
-		virtual void  Unk_0A(void) = 0;                                 // 0A
-		virtual void  Unk_0B(void) = 0;                                 // 0B
-		virtual void  Unk_0C(void) = 0;                                 // 0C
-		virtual void  Unk_0D(void) = 0;                                 // 0D
-		virtual void  Unk_0E(void) = 0;                                 // 0E
-		virtual void  Unk_0F(void) = 0;                                 // 0F
-		virtual void  Unk_10(void) = 0;                                 // 10
-		virtual void  Unk_11(void) = 0;                                 // 11
-		virtual void  Unk_12(void) = 0;                                 // 12
-		virtual void  Unk_13(void) = 0;                                 // 13
+		virtual void Unk_01(void) = 0;  // 01
+		virtual void Unk_02(void) = 0;  // 02
+#ifndef SKYRIM_SUPPORT_AE
+		virtual void DoGetLocation(NiPoint3& a_position) = 0;   // 03 - SE 60EAD0
+		virtual void DoGetEulerAngles(NiPoint3& a_angles) = 0;  // 04 - SE 60EAF0
+#else
+		virtual void Unk_03(void) = 0;  // 03
+		virtual void Unk_04(void) = 0;  // 04
+#endif
+		virtual float DoGetMovementSpeed() = 0;  // 05
+		virtual float DoGetRotationSpeed() = 0;  // 06
+#ifndef SKYRIM_SUPPORT_AE
+		// Initialize rotation before dispatch. The null state (SE 10C4240) leaves it untouched.
+		virtual void DoGetMovementRotation(NiPoint3& a_rotation) = 0;  // 07 - SE 60EB20
+		// Use the speed limits only on success (SE 10C3A8C).
+		virtual bool  DoGetCurrentMaxSpeeds(Movement::MaxSpeeds& a_speeds) = 0;  // 08 - SE 60EB80
+		virtual float DoGetMovementRadius() = 0;                                 // 09 - SE 60ECE0
+#else
+		virtual void Unk_07(void) = 0;                                 // 07
+		virtual void Unk_08(void) = 0;                                 // 08
+		virtual void DoGetMovementRotation(NiPoint3& a_rotation) = 0;  // 09
+#endif
+		virtual void Unk_0A(void) = 0;  // 0A
+		virtual void Unk_0B(void) = 0;  // 0B
+		virtual void Unk_0C(void) = 0;  // 0C
+		virtual void Unk_0D(void) = 0;  // 0D
+		virtual void Unk_0E(void) = 0;  // 0E
+		virtual void Unk_0F(void) = 0;  // 0F
+		virtual void Unk_10(void) = 0;  // 10
+		virtual void Unk_11(void) = 0;  // 11
+		virtual void Unk_12(void) = 0;  // 12
+		virtual void Unk_13(void) = 0;  // 13
 	};
 	static_assert(sizeof(IMovementState) == 0x8);
 }

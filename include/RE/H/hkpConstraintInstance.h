@@ -1,13 +1,21 @@
 #pragma once
 
+#include "RE/H/hkBaseTypes.h"
 #include "RE/H/hkReferencedObject.h"
+#include "RE/H/hkSmallArray.h"
+#include "RE/H/hkStringPtr.h"
 
 namespace RE
 {
 	struct hkConstraintInternal;
+	struct hkpConstraintAtom;
 	class hkpConstraintData;
+	class hkpConstraintListener;
 	class hkpConstraintOwner;
+	class hkpConstraintRuntime;
+	class hkpEntity;
 	struct hkpModifierConstraintAtom;
+	class hkpRigidBody;
 
 	class hkpConstraintInstance : public hkReferencedObject
 	{

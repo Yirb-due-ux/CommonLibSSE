@@ -29,11 +29,27 @@ namespace RE
 		// add
 		[[nodiscard]] virtual std::uint16_t GetKeyChannelCount() const = 0;                      // 39
 		[[nodiscard]] virtual std::uint32_t GetKeyCount(std::uint16_t a_channel) const = 0;      // 3A
-		[[nodiscard]] virtual KeyType       GetKeyType(std::uint16_t a_channel) const = 0;       // 3C
-		[[nodiscard]] virtual KeyContent    GetKeyContent(std::uint16_t a_channel) const = 0;    // 3B
+		[[nodiscard]] virtual KeyType       GetKeyType(std::uint16_t a_channel) const = 0;       // 3B
+		[[nodiscard]] virtual KeyContent    GetKeyContent(std::uint16_t a_channel) const = 0;    // 3C
 		[[nodiscard]] virtual void*         GetKeyArray(std::uint16_t a_channel) const = 0;      // 3D
 		[[nodiscard]] virtual std::uint8_t  GetKeyStride(std::uint16_t a_channel) const = 0;     // 3E
 		[[nodiscard]] virtual bool          GetChannelPosed(std::uint16_t a_channel) const = 0;  // 3F
+
+#ifndef SKYRIM_SUPPORT_AE
+		// Single-channel interpolators ignore the channel argument in their virtual getters.
+		[[nodiscard]] const NiAnimationKey* GetKeyAt(std::uint32_t a_index, std::uint16_t a_channel) const
+		{
+			if (a_channel >= GetKeyChannelCount()) {
+				return nullptr;
+			}
+			const auto count = GetKeyCount(a_channel);
+			if (a_index >= count) {
+				return nullptr;
+			}
+			return NiAnimationKey::FindKey(GetKeyArray(a_channel), count, a_index,
+				GetKeyContent(a_channel), GetKeyType(a_channel), GetKeyStride(a_channel));
+		}
+#endif
 	};
 	static_assert(sizeof(NiKeyBasedInterpolator) == 0x18);
 }

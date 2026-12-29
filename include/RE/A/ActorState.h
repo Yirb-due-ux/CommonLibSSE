@@ -140,14 +140,24 @@ namespace RE
 		~ActorState() override;  // 00
 
 		// override (IMovementState)
-		void  Unk_01(void) override;          // 01 - { return 0; }
-		void  Unk_02(void) override;          // 02 - { return; }
-		void  Unk_03(void) override;          // 03 - { return; }
-		void  Unk_04(void) override;          // 04 - { return; }
+		void Unk_01(void) override;  // 01 - { return 0; }
+		void Unk_02(void) override;  // 02 - { return; }
+#ifndef SKYRIM_SUPPORT_AE
+		void DoGetLocation(NiPoint3& a_position) override;   // 03
+		void DoGetEulerAngles(NiPoint3& a_angles) override;  // 04
+#else
+		void Unk_03(void) override;  // 03 - { return; }
+		void Unk_04(void) override;  // 04 - { return; }
+#endif
 		float DoGetMovementSpeed() override;  // 05 - { return 0.0; }
 		float DoGetRotationSpeed() override;  // 06 - { return 0.0; }
-		void  Unk_07(void) override;          // 07 - { return; }
-		void  Unk_08(void) override;          // 08 - { return 0; }
+#ifndef SKYRIM_SUPPORT_AE
+		void DoGetMovementRotation(NiPoint3& a_rotation) override;           // 07
+		bool DoGetCurrentMaxSpeeds(Movement::MaxSpeeds& a_speeds) override;  // 08
+#else
+		void Unk_07(void) override;  // 07 - { return; }
+		void Unk_08(void) override;  // 08 - { return 0; }
+#endif
 
 		// add
 		virtual bool DoSetSitSleepState(SIT_SLEEP_STATE a_state);  // 14
