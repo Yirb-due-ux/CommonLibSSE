@@ -164,7 +164,12 @@ namespace RE::MovementUtils
 	{
 		const auto& left = a_limits.speeds[Direction::kLeft];
 		const auto& right = a_limits.speeds[Direction::kRight];
+#ifdef SKYRIM_SUPPORT_AE
 		return left[walk] > 0.0f && left[run] > 0.0f && right[walk] > 0.0f && right[run] > 0.0f;
+#else
+		// SE 0x10FAA20 rejects ordered nonpositive limits. An unordered comparison falls through.
+		return !(left[walk] <= 0.0f || left[run] <= 0.0f || right[walk] <= 0.0f || right[run] <= 0.0f);
+#endif
 	}
 
 	float NormalizeSpeed(float a_speed, const Limits& a_limits)
