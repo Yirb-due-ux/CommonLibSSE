@@ -32,14 +32,18 @@ namespace RE
 		// Nullable text. Wrappers dispatch to their wrapped node.
 		virtual const char* GetName() const;  // 01
 #endif
-		virtual void                 Enter(CombatBehaviorThread* a_thread);                                          // 02
-		virtual void                 Exit(CombatBehaviorThread* a_thread);                                           // 03
-		virtual void                 Update(CombatBehaviorThread* a_thread);                                         // 04
-		virtual void                 Abort(CombatBehaviorThread* a_thread);                                          // 05
-		virtual void                 SaveGame(CombatBehaviorThread* a_thread, BGSSaveFormBuffer* a_saveGameBuffer);  // 06
-		virtual void                 LoadGame(CombatBehaviorThread* a_thread, BGSLoadFormBuffer* a_loadGameBuffer);  // 07
-		virtual bool                 Validate(const CombatBehaviorTreeNode* a_node);                                 // 08
-		virtual const BSFixedString& GetType();                                                                      // 09
+		virtual void Enter(CombatBehaviorThread* a_thread);                                          // 02
+		virtual void Exit(CombatBehaviorThread* a_thread);                                           // 03
+		virtual void Update(CombatBehaviorThread* a_thread);                                         // 04
+		virtual void Abort(CombatBehaviorThread* a_thread);                                          // 05
+		virtual void SaveGame(CombatBehaviorThread* a_thread, BGSSaveFormBuffer* a_saveGameBuffer);  // 06
+		virtual void LoadGame(CombatBehaviorThread* a_thread, BGSLoadFormBuffer* a_loadGameBuffer);  // 07
+		virtual bool Validate(const CombatBehaviorTreeNode* a_node);                                 // 08
+#ifdef SKYRIM_SUPPORT_AE
+		virtual const BSFixedString& GetType();  // 09
+#else
+		virtual const BSFixedString& GetType() = 0;  // 09
+#endif
 
 #ifndef SKYRIM_SUPPORT_AE
 		// Child lookup compares the stored interned name, not a wrapper's forwarded GetName().
@@ -50,7 +54,8 @@ namespace RE
 		[[nodiscard]] bool                    IsLink() const;
 #endif
 
-		// Install once. The native parent takes ownership of the attached nodes.
+		// Install once on a live node. Never attach a wrapper's borrowed dispatch target separately.
+		// The native parent takes ownership of the attached nodes.
 		void AddChild(CombatBehaviorTreeNode* a_child);
 		void AddChildren(const BSTArray<CombatBehaviorTreeNode*>& a_children);
 

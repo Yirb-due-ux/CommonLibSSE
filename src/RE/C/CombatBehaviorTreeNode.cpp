@@ -2,6 +2,10 @@
 
 #include <cstring>
 
+#ifndef SKYRIM_SUPPORT_AE
+#	include "RE/C/CombatBehaviorTreeWrapperNode.h"
+#endif
+
 namespace RE
 {
 #ifndef SKYRIM_SUPPORT_AE
@@ -12,6 +16,43 @@ namespace RE
 			std::uintptr_t table;
 			std::memcpy(&table, &a_node, sizeof(table));
 			return table;
+		}
+
+		bool ForwardsEnter(const CombatBehaviorTreeNode& a_node)
+		{
+			// Only the wrapper family forwards Enter through +28. Conditions store a predicate there.
+			static const auto forward = REL::ID(46316).address();  // CombatBehaviorTreeWrapperNode::Enter, SE 0x7C8F20
+			const auto        table = reinterpret_cast<const std::uintptr_t*>(GetNodeTable(a_node));
+			return table[2] == forward;
+		}
+
+		const CombatBehaviorTreeNode* GetDispatchTarget(const CombatBehaviorTreeNode& a_node)
+		{
+			auto node = &a_node;
+			auto slow = node;
+			while (ForwardsEnter(*node)) {
+				node = static_cast<const CombatBehaviorTreeWrapperNode*>(node)->wrapped;
+				if (!node || !ForwardsEnter(*node)) {
+					return node;
+				}
+				node = static_cast<const CombatBehaviorTreeWrapperNode*>(node)->wrapped;
+				slow = static_cast<const CombatBehaviorTreeWrapperNode*>(slow)->wrapped;
+				if (!node || node == slow) {
+					return nullptr;
+				}
+			}
+			return node;
+		}
+
+		const CombatBehaviorTreeNode* GetAttachableTarget(const CombatBehaviorTreeNode& a_parent, const CombatBehaviorTreeNode& a_branch)
+		{
+			// Link::Enter jumps to a different tree. A wrapper must never own its dispatch target as a child.
+			const auto parent = GetDispatchTarget(a_parent);
+			if (!parent || parent->IsLink()) {
+				return nullptr;
+			}
+			const auto child = GetDispatchTarget(a_branch);
+			return child && child != parent && !child->IsTreeRoot() ? child : nullptr;
 		}
 	}
 
@@ -70,7 +111,7 @@ namespace RE
 			return;
 		}
 		auto root = GetRoot();
-		if (!root || root == a_child || a_child->IsTreeRoot() || IsLink()) {
+		if (!root || root == a_child || !GetAttachableTarget(*this, *a_child)) {
 			return;
 		}
 #endif
@@ -82,7 +123,7 @@ namespace RE
 	void CombatBehaviorTreeNode::AddChildren(const BSTArray<CombatBehaviorTreeNode*>& a_children)
 	{
 #ifndef SKYRIM_SUPPORT_AE
-		if (a_children.empty() || children || childCount || IsLink()) {
+		if (a_children.empty() || children || childCount) {
 			return;
 		}
 		auto root = GetRoot();
@@ -94,11 +135,16 @@ namespace RE
 		for (std::uint32_t i = 0; i < a_children.size(); ++i) {
 			auto child = a_children[i];
 			auto branch = child ? child->GetRoot() : nullptr;
-			if (!branch || branch == root || branch->IsTreeRoot()) {
+			if (!branch || branch == root) {
+				return;
+			}
+			const auto target = GetAttachableTarget(*this, *branch);
+			if (!target) {
 				return;
 			}
 			for (std::uint32_t j = 0; j < i; ++j) {
-				if (a_children[j]->GetRoot() == branch) {
+				// Reject a wrapper and its separate target even when their parent chains differ.
+				if (GetDispatchTarget(*a_children[j]->GetRoot()) == target) {
 					return;
 				}
 			}

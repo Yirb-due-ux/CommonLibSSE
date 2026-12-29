@@ -31,7 +31,14 @@ namespace RE
 		};
 		static_assert(sizeof(TreeBuilder) == 0x18);
 
+#ifdef SKYRIM_SUPPORT_AE
 		virtual void Initialize();  // 00
+#else
+		// The manager registers a tree by address before the derived type installs its root.
+		CombatBehaviorTree(const CombatBehaviorTree&) = delete;
+		CombatBehaviorTree& operator=(const CombatBehaviorTree&) = delete;
+		virtual void        Initialize() = 0;  // 00
+#endif
 
 		void CreateTree(CombatBehaviorTreeNode* a_node);
 
@@ -51,7 +58,16 @@ namespace RE
 		CombatBehaviorTreeNode* root;  // 10
 #else
 		CombatBehaviorTreeNode* root{ nullptr };  // 10
+
+	protected:
+		CombatBehaviorTree() = default;
+		// Native trees have separate exit callbacks. There is no virtual destructor slot.
+		~CombatBehaviorTree() = default;
 #endif
 	};
+#ifndef SKYRIM_SUPPORT_AE
+	static_assert(offsetof(CombatBehaviorTree, name) == 0x08);
+	static_assert(offsetof(CombatBehaviorTree, root) == 0x10);
+#endif
 	static_assert(sizeof(CombatBehaviorTree) == 0x18);
 }
