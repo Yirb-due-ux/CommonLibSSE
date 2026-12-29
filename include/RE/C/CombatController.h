@@ -5,6 +5,7 @@
 #include "RE/B/BSPointerHandle.h"
 #include "RE/B/BSTArray.h"
 #ifndef SKYRIM_SUPPORT_AE
+#	include "RE/C/CombatAimController.h"
 #	include "RE/C/CombatArea.h"
 #	include "RE/C/CombatBlackboard.h"
 #	include "RE/C/CombatGroup.h"
@@ -15,7 +16,9 @@
 
 namespace RE
 {
+#ifdef SKYRIM_SUPPORT_AE
 	class CombatAimController;
+#endif
 	class CombatAreaStandard;
 	class CombatBehaviorController;
 	class CombatBlackboard;
@@ -167,7 +170,7 @@ namespace RE
 		bool                           inactive;              // 43
 		AITimer                        unk44;                 // 44
 		float                          lowMovementDelta;      // 4C
-		BSTArray<CombatAimController*> aimControllers;        // 50
+		BSTArray<CombatAimController*> aimControllers;        // 50 - non-owning registry
 #ifdef SKYRIM_SUPPORT_AE
 		mutable BSSpinLock aimControllerLock;  // 68
 #endif

@@ -536,6 +536,7 @@ set(SOURCES
 	include/RE/C/CollisionLayers.h
 	include/RE/C/Color.h
 	include/RE/C/ColorUtil.h
+	include/RE/C/CombatAimController.h
 	include/RE/C/CombatAnimation.h
 	include/RE/C/CombatArea.h
 	include/RE/C/CombatBehaviorController.h
