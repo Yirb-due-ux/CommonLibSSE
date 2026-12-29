@@ -155,14 +155,16 @@ namespace RE
 #ifndef SKYRIM_SUPPORT_AE
 		// SE 1.5.97
 		inline static constexpr REL::ID     MoveID{ 36507 };
-		inline static constexpr REL::ID     MoveFinishEventHandlerID{ 36973 };  // BSTEventSink<bhkCharacterMoveFinishEvent>* receiver
-		inline static constexpr REL::ID     SetPositionFromControllerID{ 42528 };
-		inline static constexpr REL::ID     UpdateMovementID{ 36359 };
-		inline static constexpr REL::ID     ProcessMovementID{ 36365 };
+		inline static constexpr REL::ID     MoveFinishEventHandlerID{ 36973 };     // BSTEventSink<bhkCharacterMoveFinishEvent>* receiver
+		inline static constexpr REL::ID     SetPositionFromControllerID{ 42528 };  // Actor::SetPositionFromController, SE 0x731A50
+		inline static constexpr REL::ID     UpdateMovementID{ 36359 };             // Actor::UpdateMovement, SE 0x5D8170
+		inline static constexpr REL::ID     ProcessMovementID{ 36365 };            // Actor::ProcessMovement, SE 0x5D87F0
 		inline static constexpr std::size_t MoveSlot = 0xC8;
-		void                                SetPositionFromController(const NiPoint3& a_position);
-		void                                UpdateMovement(float a_delta);
-		void                                ProcessMovement(float a_delta);
+		// The engine may retain the actor's current Z when committing the controller position.
+		void SetPositionFromController(const NiPoint3& a_position);
+		// Both movement stages require a live process. UpdateMovement can replace a zero delta.
+		void UpdateMovement(float a_delta);
+		void ProcessMovement(float a_delta);
 #endif
 		inline static constexpr auto FORMTYPE = FormType::ActorCharacter;
 

@@ -1273,6 +1273,11 @@ namespace RE
 
 	void Actor::UpdateMovement(float a_delta)
 	{
+		// The SE scheduler skips actors without a process before entering either movement stage.
+		if (!currentProcess) {
+			return;
+		}
+
 		using func_t = decltype(&Actor::UpdateMovement);
 		static REL::Relocation<func_t> func{ UpdateMovementID };
 		func(this, a_delta);
@@ -1280,6 +1285,10 @@ namespace RE
 
 	void Actor::ProcessMovement(float a_delta)
 	{
+		if (!currentProcess) {
+			return;
+		}
+
 		using func_t = decltype(&Actor::ProcessMovement);
 		static REL::Relocation<func_t> func{ ProcessMovementID };
 		func(this, a_delta);
