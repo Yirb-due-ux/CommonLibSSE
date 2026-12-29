@@ -126,9 +126,9 @@ namespace RE
 	{
 	public:
 #ifndef SKYRIM_SUPPORT_AE
-		// SE 1.5.97
-		inline static constexpr REL::ID GetAnimationDeltaID{ 38569 };
-		const NiPoint3*                 GetAnimationDelta() const;
+		inline static constexpr REL::ID GetAnimationDeltaID{ 38569 };  // AIProcess::GetAnimationDelta, SE 0x65C8A0
+		// Borrowed from the current high process or the engine's shared fallback.
+		[[nodiscard]] const NiPoint3* GetAnimationDelta() const;
 #endif
 
 		enum class LowProcessFlags : std::uint8_t
@@ -155,10 +155,13 @@ namespace RE
 
 		struct EquippedObject
 		{
+			// SE also records shouts. Neither pointer owns the form or slot.
 			TESForm*      object;  // 00
 			BGSEquipSlot* slot;    // 08
 		};
 		static_assert(sizeof(EquippedObject) == 0x10);
+		static_assert(offsetof(EquippedObject, object) == 0x00);
+		static_assert(offsetof(EquippedObject, slot) == 0x08);
 
 		struct Data0B8
 		{
@@ -175,9 +178,16 @@ namespace RE
 		};
 		static_assert(sizeof(Data0B8) == 0x38);
 
-		void                    AddToProcedureIndexRunning(Actor* a_actor, std::uint32_t a_num);
-		void                    ClearActionHeadtrackTarget(bool a_defaultHold);
-		void                    ClearFurniture();
+		void AddToProcedureIndexRunning(Actor* a_actor, std::uint32_t a_num);
+		void ClearActionHeadtrackTarget(bool a_defaultHold);
+		void ClearFurniture();
+#ifndef SKYRIM_SUPPORT_AE
+		// Pass the owning actor to release its furniture marker when available.
+		void               ClearFurnitureForActor(Actor* a_actor);
+		[[nodiscard]] bool HasHeadtrackTargetRequest() const noexcept;
+		void               SetFurniture(Actor* a_actor, const ObjectRefHandle& a_furniture);
+		void               SetTarget(Actor* a_actor, const ObjectRefHandle& a_target);
+#endif
 		void                    ClearMuzzleFlashes();
 		void                    ComputeLastTimeProcessed();
 		float                   GetCachedHeight() const;
@@ -220,12 +230,16 @@ namespace RE
 		void                    UpdateRegenDelay(ActorValue a_actorValue, float a_regenDelay);
 
 		// members
-		MiddleLowProcessData*                       middleLow;                      // 000
-		MiddleHighProcessData*                      middleHigh;                     // 008
-		HighProcessData*                            high;                           // 010
-		ActorPackage                                currentPackage;                 // 018
-		float                                       hourLastProcessed;              // 048
-		float                                       dateLastProcessed;              // 04C
+		MiddleLowProcessData*  middleLow;          // 000
+		MiddleHighProcessData* middleHigh;         // 008
+		HighProcessData*       high;               // 010
+		ActorPackage           currentPackage;     // 018
+		float                  hourLastProcessed;  // 048
+#ifdef SKYRIM_SUPPORT_AE
+		float dateLastProcessed;  // 04C
+#else
+		std::uint32_t dateLastProcessed;  // 04C - packed date
+#endif
 		CachedValues*                               cachedValues;                   // 050
 		std::int32_t                                numberItemsActivate;            // 058
 		std::uint32_t                               pad05C;                         // 05C
@@ -261,7 +275,14 @@ namespace RE
 		void Update3DModel_Impl(Actor* a_actor);
 	};
 #ifndef SKYRIM_SUPPORT_AE
+	static_assert(offsetof(AIProcess, middleLow) == 0x00);
+	static_assert(offsetof(AIProcess, middleHigh) == 0x08);
+	static_assert(offsetof(AIProcess, high) == 0x10);
+	static_assert(offsetof(AIProcess, dateLastProcessed) == 0x4C);
 	static_assert(offsetof(AIProcess, cachedValues) == 0x50);
+	static_assert(offsetof(AIProcess, equippedForms) == 0xA0);
+	static_assert(offsetof(AIProcess, equippedObjects) == 0xF0);
+	static_assert(offsetof(AIProcess, processLevel) == 0x137);
 #endif
 	static_assert(sizeof(AIProcess) == 0x140);
 }

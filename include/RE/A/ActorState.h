@@ -14,7 +14,10 @@ namespace RE
 		kRecycle = 5,
 		kRestrained = 6,
 		kEssentialDown = 7,
-		kBleedout = 8
+		kBleedout = 8,
+#ifndef SKYRIM_SUPPORT_AE
+		kDontMove = 9,
+#endif
 	};
 
 	enum class ATTACK_STATE_ENUM : std::uint32_t
@@ -140,12 +143,14 @@ namespace RE
 		~ActorState() override;  // 00
 
 		// override (IMovementState)
+#ifndef SKYRIM_SUPPORT_AE
+		std::uint32_t DoGetNumericID() override;                                     // 01
+		void          DoGetPathingLocation(BSPathingLocation& a_location) override;  // 02
+		void          DoGetLocation(NiPoint3& a_position) override;                  // 03
+		void          DoGetEulerAngles(NiPoint3& a_angles) override;                 // 04
+#else
 		void Unk_01(void) override;  // 01 - { return 0; }
 		void Unk_02(void) override;  // 02 - { return; }
-#ifndef SKYRIM_SUPPORT_AE
-		void DoGetLocation(NiPoint3& a_position) override;   // 03
-		void DoGetEulerAngles(NiPoint3& a_angles) override;  // 04
-#else
 		void Unk_03(void) override;  // 03 - { return; }
 		void Unk_04(void) override;  // 04 - { return; }
 #endif
@@ -161,7 +166,11 @@ namespace RE
 
 		// add
 		virtual bool DoSetSitSleepState(SIT_SLEEP_STATE a_state);  // 14
-		virtual void Unk_15(void);                                 // 15
+#ifdef SKYRIM_SUPPORT_AE
+		virtual void Unk_15(void);  // 15
+#else
+		virtual bool DoSetWeaponMagicDrawn(bool a_drawn);  // 15
+#endif
 
 		[[nodiscard]] ATTACK_STATE_ENUM GetAttackState() const noexcept { return actorState1.meleeAttackState; }
 		[[nodiscard]] FLY_STATE         GetFlyState() const noexcept { return actorState1.flyState; }

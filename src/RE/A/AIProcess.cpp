@@ -7,6 +7,7 @@
 #include "RE/I/InventoryEntryData.h"
 #include "RE/M/MiddleHighProcessData.h"
 #include "RE/N/NiAVObject.h"
+#include "RE/P/PlayerCharacter.h"
 #include "RE/P/ProcessType.h"
 #include "SKSE/API.h"
 
@@ -37,10 +38,56 @@ namespace RE
 
 	void AIProcess::ClearFurniture()
 	{
+#ifdef SKYRIM_SUPPORT_AE
 		using func_t = decltype(&AIProcess::ClearFurniture);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(38773, 39798) };
 		return func(this);
+#else
+		ClearFurnitureForActor(nullptr);
+#endif
 	}
+
+#ifndef SKYRIM_SUPPORT_AE
+	void AIProcess::ClearFurnitureForActor(Actor* a_actor)
+	{
+		// SE 0x679C8A compares the two pointers before writing through the player.
+		if (!a_actor && !PlayerCharacter::GetSingleton()) {
+			return;
+		}
+
+		using func_t = decltype(&AIProcess::ClearFurnitureForActor);
+		static REL::Relocation<func_t> func{ REL::ID(38773) };  // AIProcess::ClearFurniture, SE 0x679C10
+		func(this, a_actor);
+	}
+
+	bool AIProcess::HasHeadtrackTargetRequest() const noexcept
+	{
+		return middleHigh && middleHigh->hasHeadtrackTargetRequest;
+	}
+
+	void AIProcess::SetFurniture(Actor* a_actor, const ObjectRefHandle& a_furniture)
+	{
+		// An invalid handle or a sit/sleep transition can tail-call ClearFurniture(nullptr).
+		if (!a_actor || !PlayerCharacter::GetSingleton()) {
+			return;
+		}
+
+		using func_t = decltype(&AIProcess::SetFurniture);
+		static REL::Relocation<func_t> func{ REL::ID(38909) };  // AIProcess::SetFurniture, SE 0x680C80
+		func(this, a_actor, a_furniture);
+	}
+
+	void AIProcess::SetTarget(Actor* a_actor, const ObjectRefHandle& a_target)
+	{
+		if (!a_actor) {
+			return;
+		}
+
+		using func_t = decltype(&AIProcess::SetTarget);
+		static REL::Relocation<func_t> func{ REL::ID(38179) };  // AIProcess::SetTarget, SE 0x644200
+		func(this, a_actor, a_target);
+	}
+#endif
 
 	void AIProcess::ClearMuzzleFlashes()
 	{
@@ -107,23 +154,36 @@ namespace RE
 
 	NiAVObject* AIProcess::GetMagicNode(const BSTSmartPointer<BipedAnim>& a_biped) const
 	{
-		if (middleHigh && a_biped) {
+#ifdef SKYRIM_SUPPORT_AE
+		if (middleHigh && a_biped && a_biped->root) {
 			return a_biped->root->GetObjectByName(FixedStrings::GetSingleton()->npcRMagicNode);
 		}
 		return nullptr;
+#else
+		using func_t = decltype(&AIProcess::GetMagicNode);
+		static REL::Relocation<func_t> func{ REL::ID(38804) };  // AIProcess::GetMagicNode, SE 0x67B3B0
+		return func(this, a_biped);
+#endif
 	}
 
 	NiAVObject* AIProcess::GetWeaponNode(const BSTSmartPointer<BipedAnim>& a_biped) const
 	{
-		if (middleHigh) {
-			if (a_biped) {
-				return a_biped->root->GetObjectByName(FixedStrings::GetSingleton()->weapon);
-			} else {
-				return middleHigh->unk148;
-			}
-		} else {
+#ifdef SKYRIM_SUPPORT_AE
+		if (!middleHigh) {
 			return nullptr;
 		}
+		if (!a_biped) {
+			return middleHigh->unk148;
+		}
+		if (!a_biped->root) {
+			return nullptr;
+		}
+		return a_biped->root->GetObjectByName(FixedStrings::GetSingleton()->weapon);
+#else
+		using func_t = decltype(&AIProcess::GetWeaponNode);
+		static REL::Relocation<func_t> func{ REL::ID(38798) };  // AIProcess::GetWeaponNode, SE 0x67B170
+		return func(this, a_biped);
+#endif
 	}
 
 	ObjectRefHandle AIProcess::GetOccupiedFurniture() const
@@ -166,7 +226,7 @@ namespace RE
 
 	NiAVObject* AIProcess::GetTorchNode(const BSTSmartPointer<BipedAnim>& a_biped) const
 	{
-		if (middleHigh && a_biped) {
+		if (middleHigh && a_biped && a_biped->root) {
 			return a_biped->root->GetObjectByName(FixedStrings::GetSingleton()->shield);
 		}
 

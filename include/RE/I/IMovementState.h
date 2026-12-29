@@ -5,6 +5,7 @@
 namespace RE
 {
 	class NiPoint3;
+	struct BSPathingLocation;
 	namespace Movement
 	{
 		struct MaxSpeeds;
@@ -19,12 +20,15 @@ namespace RE
 		~IMovementState() override;  // 00
 
 		// add
+#ifndef SKYRIM_SUPPORT_AE
+		virtual std::uint32_t DoGetNumericID() = 0;  // 01 - SE 60EA70
+		// The actor replaces a live location. The null state leaves it unchanged.
+		virtual void DoGetPathingLocation(BSPathingLocation& a_location) = 0;  // 02 - SE 60EA80
+		virtual void DoGetLocation(NiPoint3& a_position) = 0;                  // 03 - SE 60EAD0
+		virtual void DoGetEulerAngles(NiPoint3& a_angles) = 0;                 // 04 - SE 60EAF0
+#else
 		virtual void Unk_01(void) = 0;  // 01
 		virtual void Unk_02(void) = 0;  // 02
-#ifndef SKYRIM_SUPPORT_AE
-		virtual void DoGetLocation(NiPoint3& a_position) = 0;   // 03 - SE 60EAD0
-		virtual void DoGetEulerAngles(NiPoint3& a_angles) = 0;  // 04 - SE 60EAF0
-#else
 		virtual void Unk_03(void) = 0;  // 03
 		virtual void Unk_04(void) = 0;  // 04
 #endif
@@ -36,14 +40,17 @@ namespace RE
 		// Use the speed limits only on success (SE 10C3A8C).
 		virtual bool  DoGetCurrentMaxSpeeds(Movement::MaxSpeeds& a_speeds) = 0;  // 08 - SE 60EB80
 		virtual float DoGetMovementRadius() = 0;                                 // 09 - SE 60ECE0
+		virtual float DoGetMovementWidth() = 0;                                  // 0A - SE 60ED30
+		virtual float DoGetMovementLength() = 0;                                 // 0B - SE 60ED80
+		virtual float DoGetMovementHeight() = 0;                                 // 0C - SE 60EBD0
 #else
 		virtual void Unk_07(void) = 0;                                 // 07
 		virtual void Unk_08(void) = 0;                                 // 08
 		virtual void DoGetMovementRotation(NiPoint3& a_rotation) = 0;  // 09
+		virtual void Unk_0A(void) = 0;                                 // 0A
+		virtual void Unk_0B(void) = 0;                                 // 0B
+		virtual void Unk_0C(void) = 0;                                 // 0C
 #endif
-		virtual void Unk_0A(void) = 0;  // 0A
-		virtual void Unk_0B(void) = 0;  // 0B
-		virtual void Unk_0C(void) = 0;  // 0C
 		virtual void Unk_0D(void) = 0;  // 0D
 		virtual void Unk_0E(void) = 0;  // 0E
 		virtual void Unk_0F(void) = 0;  // 0F

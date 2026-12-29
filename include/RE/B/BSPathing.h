@@ -1,6 +1,11 @@
 #pragma once
 
+#include "RE/B/BSNavmesh.h"
+#include "RE/B/BSPathingCell.h"
+#include "RE/B/BSTArray.h"
+#include "RE/B/BSTSingleton.h"
 #include "RE/F/FindTriangleForLocationFilterCheckDeltaZ.h"
+#include "RE/M/MovementMessage.h"
 
 namespace RE
 {
@@ -9,11 +14,24 @@ namespace RE
 	class BSPathingStreamWrite;
 	class IDebugText;
 	class IMovementParameters;
-	class MovementMessage;
+	struct BSNavmeshInfo;
 	class PathingCell;
 
 	struct BSPathingLocation
 	{
+#ifndef SKYRIM_SUPPORT_AE
+		// SE 0x10A54F0 marks a location with no resolved triangle.
+		BSPathingLocation() noexcept :
+			location(FLT_MAX, FLT_MAX, FLT_MAX),
+			navMeshInfo(nullptr),
+			navMeshInfoArray(nullptr),
+			pathingCell(nullptr),
+			triangle(0xFFFF),
+			flags(0),
+			clientData(0)
+		{}
+#endif
+
 		BSPathingLocation(const NiPoint3& a_location, const BSTSmartPointer<BSPathingCell>& a_cell)
 		{
 			ctor(a_location, a_cell);
