@@ -10929,6 +10929,7 @@ namespace RE
 	inline constexpr std::array<REL::ID, 1>  VTABLE_CombatBehaviorTreeValueNodeT_unsignedint_CombatBehaviorExpression_CombatBehaviorMemberFunc1_TESCombatStyle_bool_TESCombatStyle____unsignedint__TESCombatStyle__FLAG___{ REL::ID(266903) };
 	inline constexpr std::array<REL::ID, 1>  VTABLE_CombatBehaviorTreeValueNodeT_unsignedint_CombatBehaviorExpression_CombatBehaviorMemberFunc_Actor_bool_ActorState____void____{ REL::ID(266638) };
 	inline constexpr std::array<REL::ID, 1>  VTABLE_CombatBehaviorTreeValueNodeT_unsignedint_CombatBehaviorExpression_CombatBehaviorMemberFunc_Actor_bool_Actor____void____{ REL::ID(266634) };
+	inline constexpr std::array<REL::ID, 1>  VTABLE_CombatBehaviorTreeValueNodeT_unsignedint_CombatBehaviorExpression_CombatBehaviorMemberFunc_Actor_bool_Actor____void_const___{ REL::ID(266897) };  // const Actor member, SE 0x169FEF0
 	inline constexpr std::array<REL::ID, 1>  VTABLE_CombatBehaviorTreeValueNodeT_unsignedint_CombatBehaviorExpression_CombatBehaviorMemberFunc_Actor_bool_IMovementState____void____{ REL::ID(266936) };
 	inline constexpr std::array<REL::ID, 1>  VTABLE_CombatBehaviorTreeValueNodeT_unsignedint_CombatBehaviorExpression_CombatBehaviorMemberFunc_CombatBehaviorContextCloseMovement_bool_CombatBehaviorContextCloseMovement____void____{ REL::ID(266105) };
 	inline constexpr std::array<REL::ID, 1>  VTABLE_CombatBehaviorTreeValueNodeT_unsignedint_CombatBehaviorExpression_CombatBehaviorMemberFunc_CombatBehaviorContextMagic_MagicSystem__CastingType_CombatBehaviorContextMagic____void____{ REL::ID(266708) };

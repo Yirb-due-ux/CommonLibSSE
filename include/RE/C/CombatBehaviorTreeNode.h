@@ -15,6 +15,15 @@ namespace RE
 		inline static constexpr auto RTTI = RTTI_CombatBehaviorTreeNode;
 		inline static constexpr auto VTABLE = VTABLE_CombatBehaviorTreeNode;
 
+#ifndef SKYRIM_SUPPORT_AE
+		// The native destructor deletes every child. A shallow copy would share that responsibility.
+		CombatBehaviorTreeNode() noexcept :
+			parent(nullptr), children(nullptr), childCount(0)
+		{}
+		CombatBehaviorTreeNode(const CombatBehaviorTreeNode&) = delete;
+		CombatBehaviorTreeNode& operator=(const CombatBehaviorTreeNode&) = delete;
+#endif
+
 		virtual ~CombatBehaviorTreeNode();  // 00
 
 #ifdef SKYRIM_SUPPORT_AE

@@ -21,7 +21,7 @@ namespace RE
 		bool        Validate(const CombatBehaviorTreeNode* a_node) override;                                 // 08
 
 		// members
-		CombatBehaviorTreeNode* wrapped;  // 28
+		CombatBehaviorTreeNode* wrapped;  // 28 - separate dispatch target, outside the child array
 
 	private:
 		using CombatBehaviorTreeNode::VTABLE;
