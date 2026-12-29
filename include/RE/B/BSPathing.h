@@ -1,9 +1,11 @@
 #pragma once
 
+#include "RE/B/BSIntrusiveRefCounted.h"
 #include "RE/B/BSNavmesh.h"
 #include "RE/B/BSPathingCell.h"
 #include "RE/B/BSTArray.h"
 #include "RE/B/BSTSingleton.h"
+#include "RE/B/BSTSmartPointer.h"
 #include "RE/F/FindTriangleForLocationFilterCheckDeltaZ.h"
 #include "RE/I/IMovementParameters.h"
 #include "RE/M/MovementMessage.h"
@@ -136,17 +138,45 @@ namespace RE
 	};
 	static_assert(sizeof(BSPathingAvoidNode) == 0x24);
 
+#ifndef SKYRIM_SUPPORT_AE
+	// Requests share the node storage, but copy the search sphere by value.
+	struct BSPathingAvoidNodeArray final
+	{
+		BSPathingAvoidNodeArray() = default;
+		BSPathingAvoidNodeArray(const BSPathingAvoidNodeArray&) = delete;
+		BSPathingAvoidNodeArray& operator=(const BSPathingAvoidNodeArray&) = delete;
+
+		TES_HEAP_REDEFINE_NEW();
+
+		std::uint32_t IncRef() const { return refCount.IncRef(); }
+		std::uint32_t DecRef() const { return refCount.DecRef(); }
+
+		BSTArray<BSPathingAvoidNode> nodes;     // 00
+		BSIntrusiveRefCounted        refCount;  // 18
+	};
+	static_assert(offsetof(BSPathingAvoidNodeArray, nodes) == 0x00);
+	static_assert(offsetof(BSPathingAvoidNodeArray, refCount) == 0x18);
+	static_assert(sizeof(BSPathingAvoidNodeArray) == 0x20);
+#endif
+
 	struct BSPathingRestrictions
 	{
 		struct BSPathingSearchAreaRestrictions
 		{
 			NiPoint3 center;  // 00
-			float    radius;  // 08
+			float    radius;  // 0C
 		};
 
-		NiPointer<BSTArray<BSPathingAvoidNode>> avoidNodeArray;    // 00
-		BSPathingSearchAreaRestrictions         areaRestrictions;  // 08
+#ifdef SKYRIM_SUPPORT_AE
+		NiPointer<BSTArray<BSPathingAvoidNode>> avoidNodeArray;  // 00
+#else
+		BSTSmartPointer<BSPathingAvoidNodeArray> avoidNodeArray;  // 00
+#endif
+		BSPathingSearchAreaRestrictions areaRestrictions;  // 08
 	};
+	static_assert(offsetof(BSPathingRestrictions, avoidNodeArray) == 0x00);
+	static_assert(offsetof(BSPathingRestrictions, areaRestrictions) == 0x08);
+	static_assert(offsetof(BSPathingRestrictions::BSPathingSearchAreaRestrictions, radius) == 0x0C);
 	static_assert(sizeof(BSPathingRestrictions) == 0x18);
 
 	struct BSPathingSearchParameters
@@ -199,6 +229,14 @@ namespace RE
 		MovementActorAvoidanceParameters     movementActorAvoidanceParameters;  // D8
 		BSTSmartPointer<IMovementParameters> defaultParameters;                 // F8
 	};
+#ifndef SKYRIM_SUPPORT_AE
+	static_assert(offsetof(BSPathingRequest, start) == 0x10);
+	static_assert(offsetof(BSPathingRequest, goal) == 0x48);
+	static_assert(offsetof(BSPathingRequest, restrictions) == 0x98);
+	static_assert(offsetof(BSPathingRequest, searchParameters) == 0xB0);
+	static_assert(offsetof(BSPathingGoal, location) == 0x10);
+	static_assert(offsetof(BSPathingGoal, goalRadius) == 0x44);
+#endif
 	static_assert(sizeof(BSPathingRequest) == 0x100);
 
 	class BSPathing : public BSTSingletonExplicit<BSPathing>

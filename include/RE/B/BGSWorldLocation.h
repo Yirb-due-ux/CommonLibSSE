@@ -14,7 +14,8 @@ namespace RE
 
 		// members
 		NiPoint3 pos;    // 00
-		TESForm* space;  // 0C
+		TESForm* space;  // 10
 	};
+	static_assert(offsetof(BGSWorldLocation, space) == 0x10);
 	static_assert(sizeof(BGSWorldLocation) == 0x18);
 }
