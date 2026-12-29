@@ -576,6 +576,8 @@ set(SOURCES
 	include/RE/C/CombatObject.h
 	include/RE/C/CombatSearchLocation.h
 	include/RE/C/CombatState.h
+	include/RE/C/CombatTargetSelector.h
+	include/RE/C/CombatThreat.h
 	include/RE/C/CombatUtilities.h
 	include/RE/C/CommandEffect.h
 	include/RE/C/CommandSummonedEffect.h
@@ -2072,6 +2074,7 @@ set(SOURCES
 	src/RE/C/CombatBehaviorController.cpp
 	src/RE/C/CombatBehaviorTree.cpp
 	src/RE/C/CombatBehaviorTreeNode.cpp
+	src/RE/C/CombatManager.cpp
 	src/RE/C/CommandTable.cpp
 	src/RE/C/Console.cpp
 	src/RE/C/ConsoleLog.cpp
