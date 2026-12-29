@@ -53,8 +53,19 @@ namespace RE
 			kDPS = 1 << 3,
 			kMedicineEffectivenessMult = 1 << 4,
 			kEyeLevel = 1 << 9,
+#ifdef SKYRIM_SUPPORT_AE
 			kConditionPreventsRun = 1 << 10,
 			kForwardLength = 1 << 11,
+#else
+			// SE 5ED420 invalidates these four cached speeds without clearing the floats.
+			kFastWalkSpeed = 1 << 10,
+			kJogSpeed = 1 << 11,
+			kWalkSpeed = 1 << 12,
+			kRunSpeed = 1 << 13,
+			// SE 5D131C clears this bit. No reader ties it to the running condition.
+			kUnknown14 = 1 << 14,
+			kForwardLength = 1 << 15,  // SE 5E12E3 tests it and 601DF8 sets it.
+#endif
 			kActorIsGhost = 1 << 20,
 			kHealthDamaged = 1 << 21,
 			kMagickaPointsDamaged = 1 << 22,
@@ -67,7 +78,7 @@ namespace RE
 		enum class BooleanValue
 		{
 			kNone = 0,
-			kConditionPreventsRun = 1 << 0,
+			kConditionPreventsRun = 1 << 0,  // Legacy name. SE 5D1280 checks the actor directly.
 			kOwnerIsNPC = 1 << 1,
 			kOwnerIsUndead = 1 << 2,
 			kOwnerIsInCombatantFaction = 1 << 3
@@ -88,6 +99,15 @@ namespace RE
 		BSTArray<CachedValueData>                 actorValueCache;      // 30
 		BSTArray<CachedValueData>                 maxActorValueCache;   // 48
 	};
+#ifndef SKYRIM_SUPPORT_AE
+	static_assert(offsetof(CachedValues, cachedForwardLength) == 0x0C);
+	static_assert(offsetof(CachedValues, cachedWalkSpeed) == 0x18);
+	static_assert(offsetof(CachedValues, cachedRunSpeed) == 0x1C);
+	static_assert(offsetof(CachedValues, cachedJogSpeed) == 0x20);
+	static_assert(offsetof(CachedValues, cachedFastWalkSpeed) == 0x24);
+	static_assert(offsetof(CachedValues, booleanValues) == 0x28);
+	static_assert(offsetof(CachedValues, flags) == 0x2C);
+#endif
 	static_assert(sizeof(CachedValues) == 0x60);
 
 	struct ObjectstoAcquire
@@ -240,5 +260,8 @@ namespace RE
 	protected:
 		void Update3DModel_Impl(Actor* a_actor);
 	};
+#ifndef SKYRIM_SUPPORT_AE
+	static_assert(offsetof(AIProcess, cachedValues) == 0x50);
+#endif
 	static_assert(sizeof(AIProcess) == 0x140);
 }
