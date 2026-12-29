@@ -93,6 +93,14 @@ namespace RE
 		bool Load(TESFile* a_mod) override;  // 06
 		void InitItemImpl() override;        // 13
 
+#ifndef SKYRIM_SUPPORT_AE
+		// SE 0x817CA0 tests for any overlap with the supplied mask.
+		[[nodiscard]] bool HasFlag(FLAG a_mask) const noexcept
+		{
+			return flags.any(a_mask);
+		}
+#endif
+
 		// members
 		CombatStyleGeneralData            generalData;     // 20 - CSGD
 		CombatStyleMeleeData              meleeData;       // 48 - CSME
@@ -101,5 +109,8 @@ namespace RE
 		CombatStyleFlightData             flightData;      // 7C - CSFL
 		REX::EnumSet<FLAG, std::uint32_t> flags;           // 9C - DATA
 	};
+#ifndef SKYRIM_SUPPORT_AE
+	static_assert(offsetof(TESCombatStyle, flags) == 0x9C);
+#endif
 	static_assert(sizeof(TESCombatStyle) == 0xA0);
 }

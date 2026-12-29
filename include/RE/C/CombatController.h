@@ -24,7 +24,11 @@ namespace RE
 	public:
 		[[nodiscard]] bool IsFleeing() const
 		{
+#ifdef SKYRIM_SUPPORT_AE
 			return state->isFleeing;
+#else
+			return state && state->isFleeing;
+#endif
 		}
 
 		// members
@@ -64,6 +68,15 @@ namespace RE
 		NiPointer<Actor>                        cachedTarget;            // D0 - targetHandle
 	};
 #ifndef SKYRIM_SUPPORT_AE
+	static_assert(offsetof(CombatController, combatGroup) == 0x00);
+	static_assert(offsetof(CombatController, state) == 0x08);
+	static_assert(offsetof(CombatController, inventory) == 0x10);
+	static_assert(offsetof(CombatController, attackerHandle) == 0x28);
+	static_assert(offsetof(CombatController, targetHandle) == 0x2C);
+	static_assert(offsetof(CombatController, combatStyle) == 0x38);
+	static_assert(offsetof(CombatController, handleCount) == 0xC0);
+	static_assert(offsetof(CombatController, cachedAttacker) == 0xC8);
+	static_assert(offsetof(CombatController, cachedTarget) == 0xD0);
 	static_assert(sizeof(CombatController) == 0xD8);
 #else
 	static_assert(sizeof(CombatController) == 0xE0);

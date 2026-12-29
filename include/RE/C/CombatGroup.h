@@ -9,6 +9,7 @@
 
 namespace RE
 {
+	class Actor;
 	class BSPathingLOSGridMap;
 	class CombatSearchLocation;
 
@@ -69,6 +70,30 @@ namespace RE
 	class CombatGroup
 	{
 	public:
+#ifndef SKYRIM_SUPPORT_AE
+		[[nodiscard]] bool IsMember(Actor* a_actor) const
+		{
+			if (!a_actor) {
+				return false;
+			}
+			using func_t = bool (*)(const CombatGroup*, Actor*);
+			static REL::Relocation<func_t> func{ REL::ID(43491) };  // CombatGroup::IsMember(Actor*), SE 0x76AB60
+			return func(this, a_actor);
+		}
+
+		[[nodiscard]] bool IsMember(const ActorHandle& a_handle) const
+		{
+			using func_t = bool (*)(const CombatGroup*, const ActorHandle&);
+			static REL::Relocation<func_t> func{ REL::ID(43492) };  // CombatGroup::IsMember(handle), SE 0x76AC10
+			return func(this, a_handle);
+		}
+
+		[[nodiscard]] bool IsSearching() const noexcept
+		{
+			return searchState != 0;  // SE 0x808020
+		}
+#endif
+
 		// members
 		std::uint32_t                  groupID;                      // 000
 		std::uint32_t                  groupIndex;                   // 004
@@ -107,5 +132,10 @@ namespace RE
 		std::uint8_t                   unk15F;                       // 15F
 		mutable BSReadWriteLock        lock;                         // 160
 	};
+#ifndef SKYRIM_SUPPORT_AE
+	static_assert(offsetof(CombatGroup, members) == 0x20);
+	static_assert(offsetof(CombatGroup, searchState) == 0xD8);
+	static_assert(offsetof(CombatGroup, lock) == 0x160);
+#endif
 	static_assert(sizeof(CombatGroup) == 0x168);
 }
