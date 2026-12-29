@@ -30,12 +30,26 @@ namespace RE
 		virtual void Unk_0F(void) = 0;  // 0F
 
 		// members
+#ifndef SKYRIM_SUPPORT_AE
+		// SE 6E4BF0 stores the target reference first. MountInteraction reads it at 696090.
+		ObjectRefHandle targetRefr;  // 10
+		ActorHandle     actor;       // 14
+#else
 		ActorHandle     actor;       // 10
 		ObjectRefHandle targetRefr;  // 14
-		bool            synced;      // 18
-		std::uint8_t    pad19;       // 19
-		std::uint16_t   pad1A;       // 1A
-		std::uint32_t   pad1C;       // 1C
+#endif
+		bool          synced;  // 18
+		std::uint8_t  pad19;   // 19
+		std::uint16_t pad1A;   // 1A
+		std::uint32_t pad1C;   // 1C
 	};
+#ifndef SKYRIM_SUPPORT_AE
+	static_assert(offsetof(RefrInteraction, targetRefr) == 0x10);
+	static_assert(offsetof(RefrInteraction, actor) == 0x14);
+#else
+	static_assert(offsetof(RefrInteraction, actor) == 0x10);
+	static_assert(offsetof(RefrInteraction, targetRefr) == 0x14);
+#endif
+	static_assert(offsetof(RefrInteraction, synced) == 0x18);
 	static_assert(sizeof(RefrInteraction) == 0x20);
 }
