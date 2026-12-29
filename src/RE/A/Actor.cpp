@@ -389,6 +389,13 @@ namespace RE
 	}
 
 #ifndef SKYRIM_SUPPORT_AE
+	const TESCombatStyle* Actor::GetCombatStyle() const
+	{
+		using func_t = decltype(&Actor::GetCombatStyle);
+		static REL::Relocation<func_t> func{ REL::ID(37586) };  // Actor::GetCombatStyle, SE 0x623E60
+		return func(this);
+	}
+
 	const NiPointer<BGSAttackData>& Actor::GetCurrentAttackData() const
 	{
 		using func_t = decltype(&Actor::GetCurrentAttackData);

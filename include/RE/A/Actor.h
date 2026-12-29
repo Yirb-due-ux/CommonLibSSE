@@ -50,6 +50,7 @@ namespace RE
 	class NiRefObject;
 	class PackageLocation;
 	class PerkEntryVisitor;
+	class TESCombatStyle;
 	class TESObjectWEAP;
 	class TrespassPackage;
 	struct ActorMotionFeedbackData;
@@ -138,12 +139,12 @@ namespace RE
 
 	class Actor :
 		public TESObjectREFR,                              // 000
-		public MagicTarget,                                // 0A0
-		public ActorValueOwner,                            // 0B8
-		public ActorState,                                 // 0C0
+		public MagicTarget,                                // 098 (SE), 0A0 (AE)
+		public ActorValueOwner,                            // 0B0 (SE), 0B8 (AE)
+		public ActorState,                                 // 0B8 (SE), 0C0 (AE)
 		public BSTEventSink<BSTransformDeltaEvent>,        // 0C8 (SE), 0D0 (AE)
 		public BSTEventSink<bhkCharacterMoveFinishEvent>,  // 0D0 (SE), 0D8 (AE)
-		public IPostAnimationChannelUpdateFunctor          // 0E0
+		public IPostAnimationChannelUpdateFunctor          // 0D8 (SE), 0E0 (AE)
 	{
 	private:
 		using EntryPoint = BGSEntryPointPerkEntry::EntryPoint;
@@ -593,6 +594,9 @@ namespace RE
 		float         GetAimHeading() const;
 		float         GetAttackReach() const;
 #ifndef SKYRIM_SUPPORT_AE
+		// Borrowed and nullable. Requires a live base object and stable package data.
+		// Resolves extra data, the regular package, then the base form. Re-query after changes.
+		[[nodiscard]] const TESCombatStyle* GetCombatStyle() const;
 		// Borrowed from high process. Copy the smart pointer before retaining attack data.
 		[[nodiscard]] const NiPointer<BGSAttackData>& GetCurrentAttackData() const;
 		// Failure preserves the output. A stored request alone does not imply IsPathing().
@@ -809,6 +813,7 @@ namespace RE
 	};
 #ifndef SKYRIM_SUPPORT_AE
 	static_assert(sizeof(Actor) == 0x2B0);
+	static_assert(offsetof(Actor, currentProcess) == 0xF0);
 	static_assert(offsetof(Actor, newHeadTrackTargetTimer) == 0x11C);
 	static_assert(offsetof(Actor, vehicle) == 0x1E8);
 #else
