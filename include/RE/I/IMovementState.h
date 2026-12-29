@@ -1,6 +1,11 @@
 #pragma once
 
 #include "RE/I/IMovementInterface.h"
+#ifndef SKYRIM_SUPPORT_AE
+#	include "RE/B/BSTSmartPointer.h"
+#	include "RE/H/hkpCharacterState.h"
+#	include "RE/I/IMovementParameters.h"
+#endif
 
 namespace RE
 {
@@ -9,6 +14,7 @@ namespace RE
 	namespace Movement
 	{
 		struct MaxSpeeds;
+		struct Thresholds;
 	}
 
 	class IMovementState : public IMovementInterface
@@ -43,6 +49,17 @@ namespace RE
 		virtual float DoGetMovementWidth() = 0;                                  // 0A - SE 60ED30
 		virtual float DoGetMovementLength() = 0;                                 // 0B - SE 60ED80
 		virtual float DoGetMovementHeight() = 0;                                 // 0C - SE 60EBD0
+		virtual float DoGetLookingHeight() = 0;                                  // 0D - SE 60EBF0
+		// Require both success and a non-null output. The null state leaves the old pointer intact.
+		virtual bool DoMakeDefaultMovementParameters(BSTSmartPointer<IMovementParameters>& a_out) = 0;  // 0E - SE 60EC20
+		// Borrowed static object. Never adopt it into a smart pointer.
+		virtual const IMovementParameters& DoGetDefaultMovementParameters() = 0;  // 0F - SE 60ECD0
+		// Failure preserves all three values. Start with fresh thresholds for default behavior.
+		virtual bool DoGetMovementThresholds(Movement::Thresholds& a_thresholds) = 0;  // 10 - SE 60EDD0
+		// A missing controller also returns zero (kOnGround).
+		virtual hkpCharacterStateType DoGetCharacterState() = 0;        // 11 - SE 60EE00
+		virtual bool                  IsRiddenByPlayer() = 0;           // 12 - SE 60EE40
+		virtual bool                  DoGetUseVelocityObstacles() = 0;  // 13 - SE 60EEC0
 #else
 		virtual void Unk_07(void) = 0;                                 // 07
 		virtual void Unk_08(void) = 0;                                 // 08
@@ -50,14 +67,14 @@ namespace RE
 		virtual void Unk_0A(void) = 0;                                 // 0A
 		virtual void Unk_0B(void) = 0;                                 // 0B
 		virtual void Unk_0C(void) = 0;                                 // 0C
+		virtual void Unk_0D(void) = 0;                                 // 0D
+		virtual void Unk_0E(void) = 0;                                 // 0E
+		virtual void Unk_0F(void) = 0;                                 // 0F
+		virtual void Unk_10(void) = 0;                                 // 10
+		virtual void Unk_11(void) = 0;                                 // 11
+		virtual void Unk_12(void) = 0;                                 // 12
+		virtual void Unk_13(void) = 0;                                 // 13
 #endif
-		virtual void Unk_0D(void) = 0;  // 0D
-		virtual void Unk_0E(void) = 0;  // 0E
-		virtual void Unk_0F(void) = 0;  // 0F
-		virtual void Unk_10(void) = 0;  // 10
-		virtual void Unk_11(void) = 0;  // 11
-		virtual void Unk_12(void) = 0;  // 12
-		virtual void Unk_13(void) = 0;  // 13
 	};
 	static_assert(sizeof(IMovementState) == 0x8);
 }

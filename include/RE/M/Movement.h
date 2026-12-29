@@ -38,6 +38,17 @@ namespace RE
 		};
 		static_assert(sizeof(MaxSpeeds) == 0x2C);
 
+#ifndef SKYRIM_SUPPORT_AE
+		// Native callers initialize all three thresholds to FLT_MAX before dispatch.
+		struct Thresholds
+		{
+			float directionAngle{ FLT_MAX };   // 00 - radians
+			float speedDifference{ FLT_MAX };  // 04
+			float unk08{ FLT_MAX };            // 08 - only the sentinel check is confirmed
+		};
+		static_assert(sizeof(Thresholds) == 0x0C);
+#endif
+
 		struct TypeData
 		{
 		public:

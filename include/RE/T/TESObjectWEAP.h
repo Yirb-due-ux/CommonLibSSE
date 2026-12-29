@@ -160,7 +160,7 @@ namespace RE
 				kHasScope = 1 << 2,   // unused
 				kCantDrop = 1 << 3,
 				kHideBackpack = 1 << 4,              // unused
-				kEmbeddedWeapon = 1 << 5,            // unused
+				kEmbeddedWeapon = 1 << 5,            // SE prefers embeddedNode for projectile lookup when set.
 				kDontUseFirstPersonISAnim = 1 << 6,  // unused
 				kNonPlayable = 1 << 7
 			};

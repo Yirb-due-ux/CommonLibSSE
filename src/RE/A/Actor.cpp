@@ -2,12 +2,14 @@
 
 #include "RE/A/AIProcess.h"
 #include "RE/A/ActorMagicCaster.h"
+#include "RE/A/ActorMover.h"
 #include "RE/B/BGSAttackData.h"
 #include "RE/B/BGSColorForm.h"
 #include "RE/B/BGSDefaultObjectManager.h"
 #include "RE/B/BSAnimationGraphManager.h"
 #include "RE/B/BSFaceGenAnimationData.h"
 #include "RE/B/BSFaceGenNiNode.h"
+#include "RE/B/BSPathing.h"
 #include "RE/B/BShkbAnimationGraph.h"
 #include "RE/B/bhkCharacterController.h"
 #include "RE/C/CFilter.h"
@@ -34,6 +36,19 @@
 
 namespace RE
 {
+#ifndef SKYRIM_SUPPORT_AE
+	namespace
+	{
+		// Resolve the mount first. Both native pathing queries dereference the mover unconditionally.
+		ActorMover* ResolveActorMover(const Actor* a_actor)
+		{
+			using func_t = ActorMover* (*)(const Actor*);
+			static REL::Relocation<func_t> func{ REL::ID(36783) };  // Actor::GetActorMover, SE 0x5FF920
+			return func(a_actor);
+		}
+	}
+#endif
+
 	NiPointer<Actor> Actor::LookupByHandle(RefHandle a_refHandle)
 	{
 		NiPointer<Actor> ref;
@@ -151,6 +166,22 @@ namespace RE
 		static REL::Relocation<func_t> func{ RELOCATION_ID(36532, 37532) };
 		return func(this, a_actor);
 	}
+
+#ifndef SKYRIM_SUPPORT_AE
+	bool Actor::IsAllowedToFly() const
+	{
+		using func_t = decltype(&Actor::IsAllowedToFly);
+		static REL::Relocation<func_t> func{ REL::ID(36238) };  // Actor::IsAllowedToFly, SE 0x5D0AD0
+		return race && func(this);
+	}
+
+	bool Actor::CanFightInWater() const
+	{
+		using func_t = decltype(&Actor::CanFightInWater);
+		static REL::Relocation<func_t> func{ REL::ID(36236) };  // Actor::CanFightInWater, SE 0x5D0A80
+		return race && func(this);
+	}
+#endif
 
 	bool Actor::CanFlyHere() const
 	{
@@ -330,20 +361,51 @@ namespace RE
 			return GetAngleX();
 		}
 
-		float aimPitchCurrent;
+		float aimPitchCurrent{ 0.0f };
 		GetGraphVariableFloat(FixedStrings::GetSingleton()->aimPitchCurrent, aimPitchCurrent);
 		return -aimPitchCurrent;
 	}
 
 	float Actor::GetAimHeading() const
 	{
+#ifdef SKYRIM_SUPPORT_AE
 		const float heading = GetHeading(false);
-
+#endif
 		float aimHeadingCurrent{ 0.0f };
 		GetGraphVariableFloat(FixedStrings::GetSingleton()->aimHeadingCurrent, aimHeadingCurrent);
-
+#ifndef SKYRIM_SUPPORT_AE
+		const float heading = GetHeading(false);
+#endif
 		return heading - aimHeadingCurrent;
 	}
+
+#ifndef SKYRIM_SUPPORT_AE
+	const NiPointer<BGSAttackData>& Actor::GetCurrentAttackData() const
+	{
+		using func_t = decltype(&Actor::GetCurrentAttackData);
+		static REL::Relocation<func_t> func{ REL::ID(37625) };  // Actor::GetCurrentAttackData, SE 0x625FE0
+		return func(this);
+	}
+
+	bool Actor::GetCurrentPathingRequest(BSTSmartPointer<BSPathingRequest>& a_request) const
+	{
+		auto mover = ResolveActorMover(this);
+		if (!mover || !mover->actor) {
+			return false;
+		}
+
+		using func_t = bool (*)(ActorMover*, BSTSmartPointer<BSPathingRequest>&);
+		static REL::Relocation<func_t> func{ REL::ID(40604) };  // ActorMover::GetCurrentPathingRequest, SE 0x6E9810
+		return func(mover, a_request);
+	}
+
+	TESObjectWEAP* Actor::GetWeapon(bool a_leftHand) const
+	{
+		using func_t = decltype(&Actor::GetWeapon);
+		static REL::Relocation<func_t> func{ REL::ID(37621) };  // Actor::GetWeapon, SE 0x625EB0
+		return func(this, a_leftHand);
+	}
+#endif
 
 	float Actor::GetAttackReach() const
 	{
@@ -988,9 +1050,20 @@ namespace RE
 
 	bool Actor::IsPathing() const
 	{
+#ifdef SKYRIM_SUPPORT_AE
 		using func_t = decltype(&Actor::IsPathing);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(36812, 37828) };
 		return func(this);
+#else
+		auto mover = ResolveActorMover(this);
+		if (!mover || !mover->actor) {
+			return false;
+		}
+
+		using func_t = bool (*)(ActorMover*);
+		static REL::Relocation<func_t> func{ REL::ID(40599) };  // ActorMover::IsPathing, SE 0x6E93F0
+		return func(mover);
+#endif
 	}
 
 	bool Actor::IsPlayerTeammate() const

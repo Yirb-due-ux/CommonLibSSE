@@ -188,9 +188,14 @@ namespace RE
 		void               SetFurniture(Actor* a_actor, const ObjectRefHandle& a_furniture);
 		void               SetTarget(Actor* a_actor, const ObjectRefHandle& a_target);
 #endif
-		void                    ClearMuzzleFlashes();
-		void                    ComputeLastTimeProcessed();
-		float                   GetCachedHeight() const;
+		void  ClearMuzzleFlashes();
+		void  ComputeLastTimeProcessed();
+		float GetCachedHeight() const;
+#ifndef SKYRIM_SUPPORT_AE
+		// Borrowed snapshots only. Equipment or 3D changes can invalidate either pointer.
+		[[nodiscard]] const NiAVObject* GetCachedFireNode() const noexcept;
+		[[nodiscard]] const NiAVObject* GetCachedWeaponNode() const noexcept;
+#endif
 		bhkCharacterController* GetCharController();
 		ActorHandle             GetCommandingActor() const;
 		TESShout*               GetCurrentShout();

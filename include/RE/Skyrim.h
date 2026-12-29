@@ -1290,6 +1290,7 @@
 #include "RE/I/IMovementInterface.h"
 #include "RE/I/IMovementMessageInterface.h"
 #include "RE/I/IMovementMotionDrivenControl.h"
+#include "RE/I/IMovementParameters.h"
 #include "RE/I/IMovementPlannerDirectControl.h"
 #include "RE/I/IMovementSelectIdle.h"
 #include "RE/I/IMovementState.h"

@@ -131,27 +131,41 @@ namespace RE
 
 	ProjectileHandle* Projectile::LaunchArrow(ProjectileHandle* a_result, Actor* a_shooter, TESAmmo* a_ammo, TESObjectWEAP* a_weap) noexcept
 	{
+#ifndef SKYRIM_SUPPORT_AE
+		auto origin = a_shooter->GetPosition();
+		origin.z += 96.0f;
+		ProjectileRot angles{ a_shooter->GetAimAngle(), a_shooter->GetAimHeading() };
+#endif
 		NiAVObject* fireNode;
 
 		if (const auto currentProcess = a_shooter->currentProcess) {
+#ifdef SKYRIM_SUPPORT_AE
 			const auto& biped = a_shooter->GetBiped2();
+#else
+			// SE 0x235489 and 0x23549C select the biped for the current view.
+			const auto& biped = a_shooter->GetCurrentBiped();
+#endif
 			fireNode = a_weap->IsCrossbow() ? currentProcess->GetMagicNode(biped) : currentProcess->GetWeaponNode(biped);
 		} else {
 			fireNode = a_weap->GetFireNode(a_shooter->IsPlayerRef() ? a_shooter->GetCurrent3D() : a_shooter->Get3D2());
 		}
 
+#ifdef SKYRIM_SUPPORT_AE
 		NiPoint3      origin;
 		ProjectileRot angles{};
+#endif
 
 		if (fireNode) {
 			origin = fireNode->world.translate;
 			a_shooter->Unk_A0(fireNode, angles.x, angles.z, origin);
+#ifdef SKYRIM_SUPPORT_AE
 		} else {
 			origin = a_shooter->GetPosition();
 			origin.z += 96.0f;
 
 			angles.x = a_shooter->GetAimAngle();
 			angles.z = a_shooter->GetAimHeading();
+#endif
 		}
 
 		return LaunchArrow(a_result, a_shooter, a_ammo, a_weap, origin, angles);

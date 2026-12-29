@@ -225,6 +225,17 @@ namespace RE
 		};
 		static_assert(sizeof(QueuedWeapon) == 0x10);
 
+#ifndef SKYRIM_SUPPORT_AE
+		struct BowShot
+		{
+			float         heldDownSecs;  // 00
+			std::uint32_t pad04;         // 04
+			std::uint64_t releaseTick;   // 08 - GetTickCount in milliseconds, zero while pending
+		};
+		static_assert(sizeof(BowShot) == 0x10);
+		static_assert(offsetof(BowShot, releaseTick) == 0x08);
+#endif
+
 		struct PreTransformationData
 		{
 		public:
@@ -422,7 +433,7 @@ namespace RE
 		std::uint64_t                                           unk8D8;                                       // 8D8
 		std::uint32_t                                           unk8E0;                                       // 8E0 - Unused?
 		std::uint32_t                                           sleepSeconds;                                 // 8E4
-		BSTSmartPointer<BipedAnim>                              largeBiped;                                   // 8E8
+		BSTSmartPointer<BipedAnim>                              largeBiped;                                   // 8E8 - SE first-person biped
 		NiPointer<NiNode>                                       firstPerson3D;                                // 8F0
 		float                                                   eyeHeight;                                    // 8F8
 		float                                                   greetTimer;                                   // 8FC
@@ -507,14 +518,20 @@ namespace RE
 		std::uint32_t                                           padB8C;                                       // B8C
 		std::uint64_t                                           unkB90;                                       // B90
 		InventoryEntryData*                                     temperingItem;                                // B98
-		BSTSmallArray<void*, 4>                                 unkBA0;                                       // BA0
-		PreTransformationData*                                  preTransformationData;                        // BD0 - Stores equipped data when transforming to vampire/werewolf, cleared when transforming back to human
-		PlayerFlags                                             playerFlags;                                  // BD8
+#ifdef SKYRIM_SUPPORT_AE
+		BSTSmallArray<void*, 4> unkBA0;  // BA0
+#else
+		BSTSmallArray<BowShot, 2> bowShots;  // BA0
+#endif
+		PreTransformationData* preTransformationData;  // BD0 - Stores equipped data when transforming to vampire/werewolf, cleared when transforming back to human
+		PlayerFlags            playerFlags;            // BD8
 
 	private:
 		bool CenterOnCell_Impl(const char* a_cellName, RE::TESObjectCELL* a_cell);
 	};
 #ifndef SKYRIM_SUPPORT_AE
+	static_assert(offsetof(PlayerCharacter, bowShots) == 0xBA0);
+	static_assert(offsetof(PlayerCharacter, preTransformationData) == 0xBD0);
 	static_assert(sizeof(PlayerCharacter) == 0xBE0);
 #else
 	static_assert(sizeof(PlayerCharacter) == 0xBE8);

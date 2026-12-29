@@ -5,6 +5,7 @@
 #include "RE/B/BSTArray.h"
 #include "RE/B/BSTSingleton.h"
 #include "RE/F/FindTriangleForLocationFilterCheckDeltaZ.h"
+#include "RE/I/IMovementParameters.h"
 #include "RE/M/MovementMessage.h"
 
 namespace RE

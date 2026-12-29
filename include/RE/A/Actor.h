@@ -34,9 +34,11 @@ namespace RE
 	class ActorMagicCaster;
 	class ActorMover;
 	class AIProcess;
+	class BGSAttackData;
 	class bhkCharacterController;
 	class bhkCharacterMoveFinishEvent;
 	class BipedAnim;
+	class BSPathingRequest;
 	class BSTransformDeltaEvent;
 	class CFilter;
 	class CombatController;
@@ -48,6 +50,7 @@ namespace RE
 	class NiRefObject;
 	class PackageLocation;
 	class PerkEntryVisitor;
+	class TESObjectWEAP;
 	class TrespassPackage;
 	struct ActorMotionFeedbackData;
 	struct ActorMotionFeedbackOutput;
@@ -446,113 +449,134 @@ namespace RE
 		virtual void                    StopCombat();                                                                                                                                                                    // 0E5
 		virtual float                   CalcArmorRating();                                                                                                                                                               // 0E6 - { return 0.0; }
 		virtual float                   GetArmorBaseFactorSum();                                                                                                                                                         // 0E7 - { return 0.0; }
-		virtual float                   CalcUnarmedDamage();                                                                                                                                                             // 0E8 - { return 0; }
-		virtual void                    Unk_E9(void);                                                                                                                                                                    // 0E9 - { return 0; }
-		virtual void                    Unk_EA(void);                                                                                                                                                                    // 0EA - { return 0; }
-		virtual float                   GetRunSpeed();                                                                                                                                                                   // 0EB
-		virtual float                   GetJogSpeed();                                                                                                                                                                   // 0EC
-		virtual float                   GetFastWalkSpeed();                                                                                                                                                              // 0ED
-		virtual float                   GetWalkSpeed();                                                                                                                                                                  // 0EE
-		virtual void                    WeaponSwingCallBack();                                                                                                                                                           // 0EF
-		virtual void                    SetActorStartingPosition();                                                                                                                                                      // 0F0
-		virtual bool                    MoveToHigh();                                                                                                                                                                    // 0F1
-		virtual bool                    MovetoLow();                                                                                                                                                                     // 0F2
-		virtual bool                    MovetoMiddleLow();                                                                                                                                                               // 0F3
-		virtual bool                    MoveToMiddleHigh();                                                                                                                                                              // 0F4
-		virtual bool                    HasBeenAttacked() const;                                                                                                                                                         // 0F5
-		virtual void                    SetBeenAttacked(bool a_set);                                                                                                                                                     // 0F6
-		virtual void                    UseSkill(ActorValue a_av, float a_points, TESForm* a_advanceObject = nullptr, SKILL_ACTION a_advanceAction = SKILL_ACTION::kNormalUse);                                          // 0F7 - { return; }
-		virtual bool                    IsAtPoint(const NiPoint3& a_point, float a_radius, bool a_expandRadius, bool a_alwaysTestHeight);                                                                                // 0F8
-		virtual bool                    IsInFaction(const TESFaction* faction) const;                                                                                                                                    // 0F9
-		virtual void                    ForEachPerk(PerkEntryVisitor& a_visitor) const;                                                                                                                                  // 0FA
-		virtual void                    AddPerk(BGSPerk* a_perk, std::uint32_t a_rank = 0);                                                                                                                              // 0FB - { return; }
-		virtual void                    RemovePerk(BGSPerk* a_perk);                                                                                                                                                     // 0FC - { return; }
-		virtual void                    ApplyTemporaryPerk(BGSPerk* a_perk);                                                                                                                                             // 0FD - { return; }
-		virtual void                    RemoveTemporaryPerk(BGSPerk* a_perk);                                                                                                                                            // 0FE - { return; }
-		virtual bool                    HasPerkEntries(EntryPoint a_entryType) const;                                                                                                                                    // 0FF
-		virtual void                    ForEachPerkEntry(EntryPoint a_entryType, PerkEntryVisitor& a_visitor) const;                                                                                                     // 100
-		virtual void                    ApplyPerksFromBase();                                                                                                                                                            // 101
-		virtual void                    StartPowerAttackCoolDown();                                                                                                                                                      // 102 - { return; }
-		virtual bool                    IsPowerAttackCoolingDown() const;                                                                                                                                                // 103 - { return false; }
-		virtual void                    HandleHealthDamage(Actor* a_attacker, float a_damage);                                                                                                                           // 104
-		virtual void                    Unk_105(void);                                                                                                                                                                   // 105
-		virtual void                    Unk_106(void);                                                                                                                                                                   // 106 - { return; }
-		virtual bool                    QSpeakingDone() const;                                                                                                                                                           // 107 - { return ~(unk0E0 >> 5) & 1; }
-		virtual void                    SetSpeakingDone(bool a_set);                                                                                                                                                     // 108
-		virtual void                    CreateMovementController();                                                                                                                                                      // 109
-		virtual EmotionType             GetEmotionType();                                                                                                                                                                // 10A - { return unk16C; }
-		virtual void                    SetEmotionType(EmotionType a_emotionType);                                                                                                                                       // 10B - { unk16C = a_arg1; }
-		virtual std::uint32_t           GetEmotionValue();                                                                                                                                                               // 10C - { return unk170; }
-		virtual void                    SetEmotionValue(std::uint32_t a_emotionValue);                                                                                                                                   // 10D - { unk170 = a_arg1; }
-		virtual void                    KillImpl(Actor* a_attacker, float a_damage, bool a_sendEvent, bool a_ragdollInstant);                                                                                            // 10E
-		virtual bool                    DrinkPotion(AlchemyItem* a_potion, ExtraDataList* a_extralist);                                                                                                                  // 10F
-		virtual bool                    CheckCast(MagicItem* a_spell, bool a_dualCast, MagicSystem::CannotCastReason* a_reason);                                                                                         // 110
-		virtual void                    CheckTempModifiers();                                                                                                                                                            // 111 - { return; }
-		virtual std::int32_t            GetCurrentShoutLevel();                                                                                                                                                          // 112 - return -1 on error
-		virtual void                    SetLastRiddenMount(ActorHandle a_mount);                                                                                                                                         // 113 - { return; }
-		virtual ActorHandle             QLastRiddenMount() const;                                                                                                                                                        // 114 - { return {}; }
-		virtual bool                    CalculateCachedOwnerIsUndead() const;                                                                                                                                            // 115
-		virtual bool                    CalculateCachedOwnerIsNPC() const;                                                                                                                                               // 116
-		virtual void                    Unk_117(NiPoint3& a_origin);                                                                                                                                                     // 117 - { return; }
-		virtual void                    InitValues();                                                                                                                                                                    // 118
-		virtual const BSFixedString&    GetResponseString() const;                                                                                                                                                       // 119 - { return "ActorResponse"; }
-		virtual void                    ModifyMovementData(float a_delta, NiPoint3& a_arg3, NiPoint3& a_arg4);                                                                                                           // 11A
-		virtual void                    UpdateCombatControllerSettings();                                                                                                                                                // 11B
-		virtual void                    UpdateFadeSettings(bhkCharacterController* a_controller);                                                                                                                        // 11C
-		virtual bool                    ComputeMotionFeedbackSpeedAndDirection(const ActorMotionFeedbackData& a_data, float a_delta, ActorMotionFeedbackOutput& a_output);                                               // 11D
-		virtual bool                    UpdateFeedbackGraphSpeedAndDirection(const ActorMotionFeedbackOutput& a_output);                                                                                                 // 11E
-		virtual void                    UpdateActor3DPosition();                                                                                                                                                         // 11F
-		virtual void                    PrecacheData();                                                                                                                                                                  // 120
-		virtual void                    WornArmorChanged(void);                                                                                                                                                          // 121
-		virtual void                    ProcessTracking(float a_delta, NiAVObject* a_obj3D);                                                                                                                             // 122
-		virtual void                    Unk_123(void);                                                                                                                                                                   // 123
-		virtual void                    CreateActorMover();                                                                                                                                                              // 124
-		virtual void                    DestroyActorMover();                                                                                                                                                             // 125
-		virtual bool                    ShouldRespondToActorCollision(const MovementMessageActorCollision& a_msg, const ActorHandlePtr& a_target);                                                                       // 126
-		virtual float                   CheckClampDamageModifier(ActorValue a_av, float a_delta);                                                                                                                        // 127
+#ifdef SKYRIM_SUPPORT_AE
+		virtual float CalcUnarmedDamage();  // 0E8 - { return 0; }
+#else
+		virtual std::int32_t CalcUnarmedDamage();  // 0E8 - SE 692E60 returns the truncated value in EAX
+#endif
+		virtual void                 Unk_E9(void);                                                                                                                            // 0E9 - { return 0; }
+		virtual void                 Unk_EA(void);                                                                                                                            // 0EA - { return 0; }
+		virtual float                GetRunSpeed();                                                                                                                           // 0EB
+		virtual float                GetJogSpeed();                                                                                                                           // 0EC
+		virtual float                GetFastWalkSpeed();                                                                                                                      // 0ED
+		virtual float                GetWalkSpeed();                                                                                                                          // 0EE
+		virtual void                 WeaponSwingCallBack();                                                                                                                   // 0EF
+		virtual void                 SetActorStartingPosition();                                                                                                              // 0F0
+		virtual bool                 MoveToHigh();                                                                                                                            // 0F1
+		virtual bool                 MovetoLow();                                                                                                                             // 0F2
+		virtual bool                 MovetoMiddleLow();                                                                                                                       // 0F3
+		virtual bool                 MoveToMiddleHigh();                                                                                                                      // 0F4
+		virtual bool                 HasBeenAttacked() const;                                                                                                                 // 0F5
+		virtual void                 SetBeenAttacked(bool a_set);                                                                                                             // 0F6
+		virtual void                 UseSkill(ActorValue a_av, float a_points, TESForm* a_advanceObject = nullptr, SKILL_ACTION a_advanceAction = SKILL_ACTION::kNormalUse);  // 0F7 - { return; }
+		virtual bool                 IsAtPoint(const NiPoint3& a_point, float a_radius, bool a_expandRadius, bool a_alwaysTestHeight);                                        // 0F8
+		virtual bool                 IsInFaction(const TESFaction* faction) const;                                                                                            // 0F9
+		virtual void                 ForEachPerk(PerkEntryVisitor& a_visitor) const;                                                                                          // 0FA
+		virtual void                 AddPerk(BGSPerk* a_perk, std::uint32_t a_rank = 0);                                                                                      // 0FB - { return; }
+		virtual void                 RemovePerk(BGSPerk* a_perk);                                                                                                             // 0FC - { return; }
+		virtual void                 ApplyTemporaryPerk(BGSPerk* a_perk);                                                                                                     // 0FD - { return; }
+		virtual void                 RemoveTemporaryPerk(BGSPerk* a_perk);                                                                                                    // 0FE - { return; }
+		virtual bool                 HasPerkEntries(EntryPoint a_entryType) const;                                                                                            // 0FF
+		virtual void                 ForEachPerkEntry(EntryPoint a_entryType, PerkEntryVisitor& a_visitor) const;                                                             // 100
+		virtual void                 ApplyPerksFromBase();                                                                                                                    // 101
+		virtual void                 StartPowerAttackCoolDown();                                                                                                              // 102 - { return; }
+		virtual bool                 IsPowerAttackCoolingDown() const;                                                                                                        // 103 - { return false; }
+		virtual void                 HandleHealthDamage(Actor* a_attacker, float a_damage);                                                                                   // 104
+		virtual void                 Unk_105(void);                                                                                                                           // 105
+		virtual void                 Unk_106(void);                                                                                                                           // 106 - { return; }
+		virtual bool                 QSpeakingDone() const;                                                                                                                   // 107 - { return ~(unk0E0 >> 5) & 1; }
+		virtual void                 SetSpeakingDone(bool a_set);                                                                                                             // 108
+		virtual void                 CreateMovementController();                                                                                                              // 109
+		virtual EmotionType          GetEmotionType();                                                                                                                        // 10A - { return unk16C; }
+		virtual void                 SetEmotionType(EmotionType a_emotionType);                                                                                               // 10B - { unk16C = a_arg1; }
+		virtual std::uint32_t        GetEmotionValue();                                                                                                                       // 10C - { return unk170; }
+		virtual void                 SetEmotionValue(std::uint32_t a_emotionValue);                                                                                           // 10D - { unk170 = a_arg1; }
+		virtual void                 KillImpl(Actor* a_attacker, float a_damage, bool a_sendEvent, bool a_ragdollInstant);                                                    // 10E
+		virtual bool                 DrinkPotion(AlchemyItem* a_potion, ExtraDataList* a_extralist);                                                                          // 10F
+		virtual bool                 CheckCast(MagicItem* a_spell, bool a_dualCast, MagicSystem::CannotCastReason* a_reason);                                                 // 110
+		virtual void                 CheckTempModifiers();                                                                                                                    // 111 - { return; }
+		virtual std::int32_t         GetCurrentShoutLevel();                                                                                                                  // 112 - return -1 on error
+		virtual void                 SetLastRiddenMount(ActorHandle a_mount);                                                                                                 // 113 - { return; }
+		virtual ActorHandle          QLastRiddenMount() const;                                                                                                                // 114 - { return {}; }
+		virtual bool                 CalculateCachedOwnerIsUndead() const;                                                                                                    // 115
+		virtual bool                 CalculateCachedOwnerIsNPC() const;                                                                                                       // 116
+		virtual void                 Unk_117(NiPoint3& a_origin);                                                                                                             // 117 - { return; }
+		virtual void                 InitValues();                                                                                                                            // 118
+		virtual const BSFixedString& GetResponseString() const;                                                                                                               // 119 - { return "ActorResponse"; }
+		virtual void                 ModifyMovementData(float a_delta, NiPoint3& a_arg3, NiPoint3& a_arg4);                                                                   // 11A
+		virtual void                 UpdateCombatControllerSettings();                                                                                                        // 11B
+		virtual void                 UpdateFadeSettings(bhkCharacterController* a_controller);                                                                                // 11C
+		virtual bool                 ComputeMotionFeedbackSpeedAndDirection(const ActorMotionFeedbackData& a_data, float a_delta, ActorMotionFeedbackOutput& a_output);       // 11D
+		virtual bool                 UpdateFeedbackGraphSpeedAndDirection(const ActorMotionFeedbackOutput& a_output);                                                         // 11E
+		virtual void                 UpdateActor3DPosition();                                                                                                                 // 11F
+		virtual void                 PrecacheData();                                                                                                                          // 120
+		virtual void                 WornArmorChanged(void);                                                                                                                  // 121
+#ifdef SKYRIM_SUPPORT_AE
+		virtual void ProcessTracking(float a_delta, NiAVObject* a_obj3D);  // 122
+#else
+		virtual void ProcessTracking(float a_delta);  // 122 - SE 60D300
+#endif
+		virtual void  Unk_123(void);                                                                                              // 123
+		virtual void  CreateActorMover();                                                                                         // 124
+		virtual void  DestroyActorMover();                                                                                        // 125
+		virtual bool  ShouldRespondToActorCollision(const MovementMessageActorCollision& a_msg, const ActorHandlePtr& a_target);  // 126
+		virtual float CheckClampDamageModifier(ActorValue a_av, float a_delta);                                                   // 127
 
 		static NiPointer<Actor> LookupByHandle(RefHandle a_refHandle);
 		static bool             LookupByHandle(RefHandle a_refHandle, NiPointer<Actor>& a_refrOut);
 
-		bool                         AddAnimationGraphEventSink(BSTEventSink<BSAnimationGraphEvent>* a_sink) const;
-		void                         AddCastPower(SpellItem* a_power);
-		void                         AddDeathItems();
-		bool                         AddSpell(SpellItem* a_spell);
-		void                         AddToFaction(TESFaction* a_faction, std::int8_t a_rank);
-		void                         AddWornOutfit(BGSOutfit* a_outfit, bool a_forceUpdate);
-		void                         AllowBleedoutDialogue(bool a_canTalk);
-		void                         AllowPCDialogue(bool a_talk);
-		ACTOR_LOS_LOCATION           CalculateLOS(Actor* a_target, float a_viewCone);
-		NiAVObject*                  CalculateLOS(const NiPoint3& a_targetPosition, const NiPoint3& a_rayHitPosition, float a_viewCone);
-		NiPoint3                     CalculateLOSLocation(ACTOR_LOS_LOCATION a_location);
-		bool                         CanAttackActor(Actor* a_actor);
-		bool                         CanFlyHere() const;
-		bool                         CanOfferServices() const;
-		bool                         CanPickpocket() const;
-		bool                         CanTalkToPlayer() const;
-		bool                         CanUseIdle(TESIdleForm* a_idle) const;
-		void                         CastPermanentMagic(bool a_wornItemEnchantments, bool a_baseSpells, bool a_raceSpells, bool a_everyActorAbility);
-		void                         ClearArrested();
-		void                         ClearDeathState();
-		void                         ClearExpressionOverride();
-		inline void                  ClearExtraArrows() { RemoveExtraArrows3D(); }
-		ActorHandle                  CreateRefHandle();
-		bool                         Decapitate();
-		void                         DeselectSpell(SpellItem* a_spell);
-		void                         DispelAlteredStates(RE::EffectArchetype a_exception);
-		void                         DispelWornItemEnchantments();
-		void                         DoReset3D(bool a_updateWeight);
-		bool                         DoDamage(float a_healthDamage, Actor* a_source, bool a_dontAdjustDifficulty);
-		void                         EnableAI(bool a_enable);
-		void                         EndInterruptPackage(bool a_skipDialogue);
-		void                         EvaluatePackage(bool a_immediate = false, bool a_resetAI = false);
-		TESNPC*                      GetActorBase();
-		const TESNPC*                GetActorBase() const;
-		float                        GetActorValueMax(ActorValue a_value) const;
-		float                        GetActorValueModifier(ACTOR_VALUE_MODIFIER a_modifier, ActorValue a_value) const;
-		float                        GetAimAngle() const;
-		float                        GetAimHeading() const;
-		float                        GetAttackReach() const;
+		bool               AddAnimationGraphEventSink(BSTEventSink<BSAnimationGraphEvent>* a_sink) const;
+		void               AddCastPower(SpellItem* a_power);
+		void               AddDeathItems();
+		bool               AddSpell(SpellItem* a_spell);
+		void               AddToFaction(TESFaction* a_faction, std::int8_t a_rank);
+		void               AddWornOutfit(BGSOutfit* a_outfit, bool a_forceUpdate);
+		void               AllowBleedoutDialogue(bool a_canTalk);
+		void               AllowPCDialogue(bool a_talk);
+		ACTOR_LOS_LOCATION CalculateLOS(Actor* a_target, float a_viewCone);
+		NiAVObject*        CalculateLOS(const NiPoint3& a_targetPosition, const NiPoint3& a_rayHitPosition, float a_viewCone);
+		NiPoint3           CalculateLOSLocation(ACTOR_LOS_LOCATION a_location);
+		bool               CanAttackActor(Actor* a_actor);
+#ifndef SKYRIM_SUPPORT_AE
+		bool IsAllowedToFly() const;
+		// Race capability, independent of the actor's current swimming state.
+		bool CanFightInWater() const;
+#endif
+		bool          CanFlyHere() const;
+		bool          CanOfferServices() const;
+		bool          CanPickpocket() const;
+		bool          CanTalkToPlayer() const;
+		bool          CanUseIdle(TESIdleForm* a_idle) const;
+		void          CastPermanentMagic(bool a_wornItemEnchantments, bool a_baseSpells, bool a_raceSpells, bool a_everyActorAbility);
+		void          ClearArrested();
+		void          ClearDeathState();
+		void          ClearExpressionOverride();
+		inline void   ClearExtraArrows() { RemoveExtraArrows3D(); }
+		ActorHandle   CreateRefHandle();
+		bool          Decapitate();
+		void          DeselectSpell(SpellItem* a_spell);
+		void          DispelAlteredStates(RE::EffectArchetype a_exception);
+		void          DispelWornItemEnchantments();
+		void          DoReset3D(bool a_updateWeight);
+		bool          DoDamage(float a_healthDamage, Actor* a_source, bool a_dontAdjustDifficulty);
+		void          EnableAI(bool a_enable);
+		void          EndInterruptPackage(bool a_skipDialogue);
+		void          EvaluatePackage(bool a_immediate = false, bool a_resetAI = false);
+		TESNPC*       GetActorBase();
+		const TESNPC* GetActorBase() const;
+		float         GetActorValueMax(ActorValue a_value) const;
+		float         GetActorValueModifier(ACTOR_VALUE_MODIFIER a_modifier, ActorValue a_value) const;
+		float         GetAimAngle() const;
+		float         GetAimHeading() const;
+		float         GetAttackReach() const;
+#ifndef SKYRIM_SUPPORT_AE
+		// Borrowed from high process. Copy the smart pointer before retaining attack data.
+		[[nodiscard]] const NiPointer<BGSAttackData>& GetCurrentAttackData() const;
+		// Failure preserves the output. A stored request alone does not imply IsPathing().
+		[[nodiscard]] bool GetCurrentPathingRequest(BSTSmartPointer<BSPathingRequest>& a_request) const;
+		// Borrowed weapon only. Re-query after changing equipment.
+		[[nodiscard]] TESObjectWEAP* GetWeapon(bool a_leftHand) const;
+#endif
 		InventoryEntryData*          GetAttackingWeapon();
 		const InventoryEntryData*    GetAttackingWeapon() const;
 		bhkCharacterController*      GetCharController() const;

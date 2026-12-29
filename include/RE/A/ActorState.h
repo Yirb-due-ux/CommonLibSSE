@@ -36,7 +36,8 @@ namespace RE
 		kBowReleased = 12,
 		kBowNextAttack = 13,
 		kBowFollowThrough = 14,
-		kFire = 15,
+		kFire = 15,  // SE can store 15. The action associated with it is unconfirmed.
+		// Legacy values beyond the four-bit SE attack state.
 		kFiring = 16,
 		kFired = 17
 	};
@@ -62,7 +63,7 @@ namespace RE
 		kQueued = 5,
 		kGetUp = 6,
 		kDown = 7,
-		kWaitForTaskQueue = 8
+		kWaitForTaskQueue = 8  // Outside the three-bit SE knock state.
 	};
 
 	enum class SIT_SLEEP_STATE : std::uint32_t
@@ -178,6 +179,11 @@ namespace RE
 		[[nodiscard]] ACTOR_LIFE_STATE  GetLifeState() const noexcept { return actorState1.lifeState; }
 		[[nodiscard]] SIT_SLEEP_STATE   GetSitSleepState() const noexcept { return actorState1.sitSleepState; }
 		[[nodiscard]] WEAPON_STATE      GetWeaponState() const noexcept { return actorState2.weaponState; }
+
+#ifndef SKYRIM_SUPPORT_AE
+		[[nodiscard]] bool IsEssentialDown() const noexcept { return GetLifeState() == ACTOR_LIFE_STATE::kEssentialDown; }
+		[[nodiscard]] bool IsInBleedout() const noexcept { return GetLifeState() == ACTOR_LIFE_STATE::kBleedout; }
+#endif
 
 		[[nodiscard]] bool IsBleedingOut() const noexcept
 		{

@@ -1281,6 +1281,7 @@ set(SOURCES
 	include/RE/I/IMovementControllerRegisterInterface.h
 	include/RE/I/IMovementDirectControl.h
 	include/RE/I/IMovementInterface.h
+	include/RE/I/IMovementParameters.h
 	include/RE/I/IMovementMessageInterface.h
 	include/RE/I/IMovementMotionDrivenControl.h
 	include/RE/I/IMovementPlannerDirectControl.h

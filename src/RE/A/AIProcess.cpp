@@ -7,6 +7,7 @@
 #include "RE/I/InventoryEntryData.h"
 #include "RE/M/MiddleHighProcessData.h"
 #include "RE/N/NiAVObject.h"
+#include "RE/N/NiNode.h"
 #include "RE/P/PlayerCharacter.h"
 #include "RE/P/ProcessType.h"
 #include "SKSE/API.h"
@@ -102,6 +103,18 @@ namespace RE
 		static REL::Relocation<func_t> func{ RELOCATION_ID(38158, 39116) };
 		return func(this);
 	}
+
+#ifndef SKYRIM_SUPPORT_AE
+	const NiAVObject* AIProcess::GetCachedFireNode() const noexcept
+	{
+		return middleHigh ? middleHigh->weaponBone : nullptr;
+	}
+
+	const NiAVObject* AIProcess::GetCachedWeaponNode() const noexcept
+	{
+		return middleHigh ? middleHigh->unk148 : nullptr;
+	}
+#endif
 
 	float AIProcess::GetCachedHeight() const
 	{
