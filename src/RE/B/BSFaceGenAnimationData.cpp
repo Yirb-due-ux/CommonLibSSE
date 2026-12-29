@@ -23,7 +23,13 @@ namespace RE
 
 	std::uint32_t BSFaceGenAnimationData::GetActiveExpression() const
 	{
-		std::uint32_t expression = BSFaceGenKeyframeMultiple::Expression::MoodNeutral;
+		constexpr auto neutral = BSFaceGenKeyframeMultiple::Expression::MoodNeutral;
+		if (!expression3.values || expression3.count == 0) {
+			return neutral;
+		}
+
+		// Preserve the neutral tie-break only when this frame actually has that channel.
+		std::uint32_t expression = expression3.count > neutral ? neutral : 0;
 
 		for (std::uint32_t i = 0; i < expression3.count; ++i) {
 			if (expression3.values[i] > expression3.values[expression]) {
