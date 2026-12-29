@@ -5,6 +5,7 @@
 #include "RE/B/BSPointerHandle.h"
 #include "RE/B/BSTArray.h"
 #ifndef SKYRIM_SUPPORT_AE
+#	include "RE/C/CombatArea.h"
 #	include "RE/C/CombatGroup.h"
 #	include "RE/C/CombatTargetSelector.h"
 #endif
@@ -35,6 +36,40 @@ namespace RE
 		[[nodiscard]] bool IsSearching() const noexcept
 		{
 			return combatGroup && combatGroup->IsSearching();  // SE 0x4FDE20
+		}
+
+		// This checks actor position and radius. It does not compare world spaces.
+		[[nodiscard]] bool CheckCombatArea(Actor& a_actor) const
+		{
+			using func_t = decltype(&CombatController::CheckCombatArea);
+			static REL::Relocation<func_t> func{ REL::ID(32508) };  // CombatController::CheckCombatArea, SE 0x4FF740
+			return func(this, a_actor);
+		}
+
+		// Returns true when no area is active. Otherwise checks only the space and sphere overlap.
+		[[nodiscard]] bool CheckMovement(const BGSWorldLocation& a_location, float a_radius) const
+		{
+			using func_t = decltype(&CombatController::CheckMovement);
+			static REL::Relocation<func_t> func{ REL::ID(32512) };  // CombatController::CheckMovement, SE 0x4FFA60
+			return func(this, a_location, a_radius);
+		}
+
+		// Visits every area. The attacker, target and inventory must still be live.
+		// The reference update timer is independent and can still defer a center change.
+		void ForceUpdateCombatArea()
+		{
+			using func_t = decltype(&CombatController::ForceUpdateCombatArea);
+			static REL::Relocation<func_t> func{ REL::ID(32509) };  // CombatController::ForceUpdateCombatArea, SE 0x4FF7C0
+			func(this);
+		}
+
+		// Use during combat while the attacker and the selected area's controller are live.
+		// True allows the request to proceed even if its search sphere was left unchanged.
+		[[nodiscard]] bool SetupPathingRequest(CombatPathingRequest& a_request) const
+		{
+			using func_t = decltype(&CombatController::SetupPathingRequest);
+			static REL::Relocation<func_t> func{ REL::ID(32516) };  // CombatController::SetupPathingRequest, SE 0x4FFED0
+			return func(this, a_request);
 		}
 
 		// The output stays unchanged when the controller has no current aim.
@@ -79,15 +114,17 @@ namespace RE
 #ifdef SKYRIM_SUPPORT_AE
 		mutable BSSpinLock aimControllerLock;  // 68
 #endif
-		CombatAimController*          currentAimController;   // 68
-		CombatAimController*          previousAimController;  // 70
-		BSTArray<CombatAreaStandard*> areas;                  // 78
-		CombatAreaStandard*           currentArea;            // 90
+		CombatAimController* currentAimController;   // 68
+		CombatAimController* previousAimController;  // 70
 #ifdef SKYRIM_SUPPORT_AE
+		BSTArray<CombatAreaStandard*>           areas;                   // 78
+		CombatAreaStandard*                     currentArea;             // 90
 		BSTArray<CombatTargetSelectorStandard*> targetSelectors;         // 98
 		CombatTargetSelectorStandard*           currentTargetSelector;   // B0
 		CombatTargetSelectorStandard*           previousTargetSelector;  // B8
 #else
+		BSTArray<NiPointer<CombatArea>> areas;                   // 78
+		CombatArea*                     currentArea;             // 90 - borrowed from areas, can be null until the next selection
 		BSTArray<CombatTargetSelector*> targetSelectors;         // 98 - non-owning registrations
 		NiPointer<CombatTargetSelector> defaultTargetSelector;   // B0
 		CombatTargetSelector*           selectedTargetSelector;  // B8 - borrowed, set when a selector returns a nonzero handle
@@ -105,6 +142,8 @@ namespace RE
 	static_assert(offsetof(CombatController, targetHandle) == 0x2C);
 	static_assert(offsetof(CombatController, combatStyle) == 0x38);
 	static_assert(offsetof(CombatController, currentAimController) == 0x68);
+	static_assert(offsetof(CombatController, areas) == 0x78);
+	static_assert(offsetof(CombatController, currentArea) == 0x90);
 	static_assert(offsetof(CombatController, targetSelectors) == 0x98);
 	static_assert(offsetof(CombatController, defaultTargetSelector) == 0xB0);
 	static_assert(offsetof(CombatController, selectedTargetSelector) == 0xB8);
