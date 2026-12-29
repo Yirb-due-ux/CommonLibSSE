@@ -4,6 +4,9 @@
 #include "RE/B/BSFixedString.h"
 #include "RE/B/BSHandleRefObject.h"
 #include "RE/B/BSPointerHandle.h"
+#ifndef SKYRIM_SUPPORT_AE
+#	include "RE/B/BSString.h"
+#endif
 #include "RE/B/BSTArray.h"
 #include "RE/B/BSTEvent.h"
 #include "RE/B/BSTList.h"
@@ -237,158 +240,178 @@ namespace RE
 		void PostChangeAnimationManager(const BSTSmartPointer<BShkbAnimationGraph>& a_arg1, const BSTSmartPointer<BShkbAnimationGraph>& a_arg2) override;  // 0D
 
 		// add
-		virtual void                              Predestroy();                                                                                                                                                                                                // 3B
-		virtual BGSLocation*                      GetEditorLocation1() const;                                                                                                                                                                                  // 3C
-		virtual bool                              GetEditorLocation2(NiPoint3& a_outPos, NiPoint3& a_outRot, TESForm*& a_outWorldOrCell, TESObjectCELL* a_fallback);                                                                                           // 3D
-		virtual void                              ForceEditorLocation(BGSLocation* a_location);                                                                                                                                                                // 3E
-		virtual void                              Update3DPosition(bool a_warp);                                                                                                                                                                               // 3F
-		virtual void                              UpdateSoundCallBack(bool a_endSceneAction);                                                                                                                                                                  // 40
-		virtual bool                              SetDialogueWithPlayer(bool a_flag, bool a_forceGreet, TESTopicInfo* a_topic);                                                                                                                                // 41
-		virtual void                              DamageObject(float a_objectHealth, bool a_arg3);                                                                                                                                                             // 42
-		virtual bool                              GetFullLODRef() const;                                                                                                                                                                                       // 43
-		virtual void                              SetFullLODRef(bool a_set);                                                                                                                                                                                   // 44
-		virtual BGSAnimationSequencer*            GetSequencer() const;                                                                                                                                                                                        // 45
-		virtual bool                              QCanUpdateSync() const;                                                                                                                                                                                      // 46 - { return true; }
-		virtual bool                              GetAllowPromoteToPersistent() const;                                                                                                                                                                         // 47 - { return true; }
-		virtual bool                              HasKeywordHelper(const BGSKeyword* a_keyword) const;                                                                                                                                                         // 48
-		virtual TESPackage*                       CheckForCurrentAliasPackage();                                                                                                                                                                               // 49 - { return 0; }
-		virtual BGSScene*                         GetCurrentScene() const;                                                                                                                                                                                     // 4A
-		virtual void                              SetCurrentScene(BGSScene* a_scene);                                                                                                                                                                          // 4B
-		virtual bool                              UpdateInDialogue(DialogueResponse* a_response, bool a_unused);                                                                                                                                               // 4C
-		virtual BGSDialogueBranch*                GetExclusiveBranch() const;                                                                                                                                                                                  // 4D
-		virtual void                              SetExclusiveBranch(BGSDialogueBranch* a_branch);                                                                                                                                                             // 4E
-		virtual void                              StopCurrentDialogue();                                                                                                                                                                                       // 4F
-		virtual void                              SetActorCause(ActorCause* a_cause);                                                                                                                                                                          // 50
-		virtual ActorCause*                       GetActorCause() const;                                                                                                                                                                                       // 51
-		virtual NiPoint3                          GetStartingAngle() const;                                                                                                                                                                                    // 52
-		virtual NiPoint3                          GetStartingLocation() const;                                                                                                                                                                                 // 53
-		virtual void                              SetStartingPosition(const NiPoint3& a_pos);                                                                                                                                                                  // 54
-		virtual void                              UpdateRefLight();                                                                                                                                                                                            // 55
-		virtual ObjectRefHandle                   RemoveItem(TESBoundObject* a_item, std::int32_t a_count, ITEM_REMOVE_REASON a_reason, ExtraDataList* a_extraList, TESObjectREFR* a_moveToRef, const NiPoint3* a_dropLoc = 0, const NiPoint3* a_rotate = 0);  // 56
-		virtual bool                              AddWornItem(TESBoundObject* a_item, std::int32_t a_count, bool a_forceEquip, std::uint32_t a_arg4, std::uint32_t a_arg5);                                                                                    // 57
-		virtual void                              DoTrap1(TrapData& a_data);                                                                                                                                                                                   // 58 - { return; }
-		virtual void                              DoTrap2(TrapEntry* a_trap, TargetEntry* a_target);                                                                                                                                                           // 59 - { return; }
-		virtual void                              AddObjectToContainer(TESBoundObject* a_object, ExtraDataList* a_extraList, std::int32_t a_count, TESObjectREFR* a_fromRefr);                                                                                 // 5A
-		virtual NiPoint3                          GetLookingAtLocation() const;                                                                                                                                                                                // 5B
-		virtual MagicCaster*                      GetMagicCaster(MagicSystem::CastingSource a_source);                                                                                                                                                         // 5C
-		virtual MagicTarget*                      GetMagicTarget();                                                                                                                                                                                            // 5D
-		virtual bool                              IsChild() const;                                                                                                                                                                                             // 5E - { return false; }
-		virtual TESActorBase*                     GetTemplateActorBase();                                                                                                                                                                                      // 5F - { return 0; }
-		virtual void                              SetTemplateActorBase(TESActorBase* a_template);                                                                                                                                                              // 60 - { return; }
-		virtual BSFaceGenNiNode*                  GetFaceNodeSkinned();                                                                                                                                                                                        // 61 - { return 0; }
-		virtual BSFaceGenNiNode*                  GetFaceNode();                                                                                                                                                                                               // 62 - { return GetFaceNodeSkinned(); }
-		virtual BSFaceGenAnimationData*           GetFaceGenAnimationData();                                                                                                                                                                                   // 63 - { return 0; }
-		virtual bool                              ClampToGround();                                                                                                                                                                                             // 64
-		virtual bool                              DetachHavok(NiAVObject* a_obj3D);                                                                                                                                                                            // 65
-		virtual void                              InitHavok();                                                                                                                                                                                                 // 66
-		virtual void                              Unk_67(void);                                                                                                                                                                                                // 67 - { return; }
-		virtual void                              Unk_68(void);                                                                                                                                                                                                // 68 - { return; }
-		virtual void                              Unk_69(void);                                                                                                                                                                                                // 69 - { return; }
-		virtual NiAVObject*                       Load3D(bool a_backgroundLoading);                                                                                                                                                                            // 6A
-		virtual void                              Release3DRelatedData();                                                                                                                                                                                      // 6B
-		virtual void                              Set3D(NiAVObject* a_object, bool a_queue3DTasks = true);                                                                                                                                                     // 6C
-		virtual bool                              ShouldBackgroundClone() const;                                                                                                                                                                               // 6D
-		virtual void                              Unk_6E(void);                                                                                                                                                                                                // 6E - { return; }
-		virtual NiAVObject*                       Get3D1(bool a_firstPerson) const;                                                                                                                                                                            // 6F - { return Get3D2(); }
-		virtual NiAVObject*                       Get3D2() const;                                                                                                                                                                                              // 70
-		virtual bool                              Is3rdPersonVisible() const;                                                                                                                                                                                  // 71 - { return true; }
-		virtual bool                              PopulateGraphProjectsToLoad(void) const;                                                                                                                                                                     // 72
-		virtual NiPoint3                          GetBoundMin() const;                                                                                                                                                                                         // 73
-		virtual NiPoint3                          GetBoundMax() const;                                                                                                                                                                                         // 74
-		virtual void                              Unk_75(void);                                                                                                                                                                                                // 75 - { return 0; }
-		virtual bool                              InitNonNPCAnimation(NiNode& a_nodeForAnim);                                                                                                                                                                  // 76
-		virtual bool                              CheckAndFixSkinAndBoneOrder(NiNode& a_nodeToTest);                                                                                                                                                           // 77
-		virtual void                              Unk_78(void);                                                                                                                                                                                                // 78
-		virtual void                              ModifyAnimationUpdateData(BSAnimationUpdateData& a_data);                                                                                                                                                    // 79 - { return; }
-		virtual bool                              ShouldSaveAnimationOnUnloading() const;                                                                                                                                                                      // 7A
-		virtual bool                              ShouldSaveAnimationOnSaving() const;                                                                                                                                                                         // 7B
-		virtual bool                              ShouldPerformRevert() const;                                                                                                                                                                                 // 7C - { return true; }
-		virtual void                              UpdateAnimation(float a_delta);                                                                                                                                                                              // 7D
-		virtual const BSTSmartPointer<BipedAnim>& GetBiped1(bool a_firstPerson) const;                                                                                                                                                                         // 7E - { return GetBiped2(); }
-		virtual const BSTSmartPointer<BipedAnim>& GetBiped2() const;                                                                                                                                                                                           // 7F
-		virtual const BSTSmartPointer<BipedAnim>& GetCurrentBiped() const;                                                                                                                                                                                     // 80 - { return GetBiped2(); }
-		virtual void                              SetBiped(const BSTSmartPointer<BipedAnim>& a_biped);                                                                                                                                                         // 81 - { return; }
-		virtual void                              RemoveWeapon(BIPED_OBJECT equipIndex);                                                                                                                                                                       // 82 - { return; }
-		virtual void                              Unk_83(void);                                                                                                                                                                                                // 83 - { return; }
-		virtual void                              SetObjectReference(TESBoundObject* a_object);                                                                                                                                                                // 84 - sets flag 24 if the object has destructibles
-		virtual void                              MoveHavok(bool a_forceRec);                                                                                                                                                                                  // 85
-		virtual void                              GetLinearVelocity(NiPoint3& a_velocity) const;                                                                                                                                                               // 86
-		virtual void                              SetActionComplete(bool a_set);                                                                                                                                                                               // 87 - { return; }
-		virtual void                              SetMovementComplete(bool a_set);                                                                                                                                                                             // 88 - { return; }
-		virtual void                              Disable();                                                                                                                                                                                                   // 89
-		virtual void                              ResetInventory(bool a_leveledOnly);                                                                                                                                                                          // 8A
-		virtual NiNode*                           GetFireNode();                                                                                                                                                                                               // 8B - { return 0; }
-		virtual void                              SetFireNode(NiNode* a_fireNode);                                                                                                                                                                             // 8C - { return; }
-		virtual NiAVObject*                       GetCurrent3D() const;                                                                                                                                                                                        // 8D - { return Get3D2(); }
-		virtual Explosion*                        AsExplosion();                                                                                                                                                                                               // 8E - { return 0; }
-		virtual Projectile*                       AsProjectile();                                                                                                                                                                                              // 8F - { return 0; }
-		virtual bool                              OnAddCellPerformQueueReference(TESObjectCELL& a_cell) const;                                                                                                                                                 // 90 - { return true; }
-		virtual void                              DoMoveToHigh();                                                                                                                                                                                              // 91 - { return; }
-		virtual void                              TryMoveToMiddleLow();                                                                                                                                                                                        // 92 - { return; }
-		virtual bool                              TryChangeSkyCellActorsProcessLevel();                                                                                                                                                                        // 93 - { return false; }
-		virtual void                              Unk_94(void);                                                                                                                                                                                                // 94 - { return; }
-		virtual void                              TryUpdateActorLastSeenTime();                                                                                                                                                                                // 95 - { return; }
-		virtual void                              Unk_96(void);                                                                                                                                                                                                // 96 - related to lockpicking
-		virtual TESObjectCELL*                    GetSaveParentCell() const;                                                                                                                                                                                   // 97
-		virtual void                              SetParentCell(TESObjectCELL* a_cell);                                                                                                                                                                        // 98
-		virtual bool                              IsDead(bool a_notEssential = true) const;                                                                                                                                                                    // 99
-		virtual BSAnimNoteReceiver*               CreateAnimNoteReceiver();                                                                                                                                                                                    // 9A
-		virtual BSAnimNoteReceiver*               GetAnimNoteReceiver();                                                                                                                                                                                       // 9B
-		virtual bool                              ProcessInWater(hkpCollidable* a_collidable, float a_waterHeight, float a_deltaTime);                                                                                                                         // 9C
-		virtual bool                              ApplyCurrent(float a_velocityTime, const hkVector4& a_velocity);                                                                                                                                             // 9D - { return 0; }
-		virtual TESAmmo*                          GetCurrentAmmo() const;                                                                                                                                                                                      // 9E - { return 0; }
-		virtual BGSDecalGroup*                    GetDecalGroup() const;                                                                                                                                                                                       // 9F
-		virtual bool                              Unk_A0(NiAVObject* a_node, float& a_angleX, float& a_angleZ, NiPoint3& a_pos) const;                                                                                                                         // A0
-		virtual void                              UnequipItem(std::uint64_t a_arg1, TESBoundObject* a_object);                                                                                                                                                 // A1 - { return; }
+		virtual void                    Predestroy();                                                                                                                                                                                                // 3B
+		virtual BGSLocation*            GetEditorLocation1() const;                                                                                                                                                                                  // 3C
+		virtual bool                    GetEditorLocation2(NiPoint3& a_outPos, NiPoint3& a_outRot, TESForm*& a_outWorldOrCell, TESObjectCELL* a_fallback);                                                                                           // 3D
+		virtual void                    ForceEditorLocation(BGSLocation* a_location);                                                                                                                                                                // 3E
+		virtual void                    Update3DPosition(bool a_warp);                                                                                                                                                                               // 3F
+		virtual void                    UpdateSoundCallBack(bool a_endSceneAction);                                                                                                                                                                  // 40
+		virtual bool                    SetDialogueWithPlayer(bool a_flag, bool a_forceGreet, TESTopicInfo* a_topic);                                                                                                                                // 41
+		virtual void                    DamageObject(float a_objectHealth, bool a_arg3);                                                                                                                                                             // 42
+		virtual bool                    GetFullLODRef() const;                                                                                                                                                                                       // 43
+		virtual void                    SetFullLODRef(bool a_set);                                                                                                                                                                                   // 44
+		virtual BGSAnimationSequencer*  GetSequencer() const;                                                                                                                                                                                        // 45
+		virtual bool                    QCanUpdateSync() const;                                                                                                                                                                                      // 46 - { return true; }
+		virtual bool                    GetAllowPromoteToPersistent() const;                                                                                                                                                                         // 47 - { return true; }
+		virtual bool                    HasKeywordHelper(const BGSKeyword* a_keyword) const;                                                                                                                                                         // 48
+		virtual TESPackage*             CheckForCurrentAliasPackage();                                                                                                                                                                               // 49 - { return 0; }
+		virtual BGSScene*               GetCurrentScene() const;                                                                                                                                                                                     // 4A
+		virtual void                    SetCurrentScene(BGSScene* a_scene);                                                                                                                                                                          // 4B
+		virtual bool                    UpdateInDialogue(DialogueResponse* a_response, bool a_unused);                                                                                                                                               // 4C
+		virtual BGSDialogueBranch*      GetExclusiveBranch() const;                                                                                                                                                                                  // 4D
+		virtual void                    SetExclusiveBranch(BGSDialogueBranch* a_branch);                                                                                                                                                             // 4E
+		virtual void                    StopCurrentDialogue();                                                                                                                                                                                       // 4F
+		virtual void                    SetActorCause(ActorCause* a_cause);                                                                                                                                                                          // 50
+		virtual ActorCause*             GetActorCause() const;                                                                                                                                                                                       // 51
+		virtual NiPoint3                GetStartingAngle() const;                                                                                                                                                                                    // 52
+		virtual NiPoint3                GetStartingLocation() const;                                                                                                                                                                                 // 53
+		virtual void                    SetStartingPosition(const NiPoint3& a_pos);                                                                                                                                                                  // 54
+		virtual void                    UpdateRefLight();                                                                                                                                                                                            // 55
+		virtual ObjectRefHandle         RemoveItem(TESBoundObject* a_item, std::int32_t a_count, ITEM_REMOVE_REASON a_reason, ExtraDataList* a_extraList, TESObjectREFR* a_moveToRef, const NiPoint3* a_dropLoc = 0, const NiPoint3* a_rotate = 0);  // 56
+		virtual bool                    AddWornItem(TESBoundObject* a_item, std::int32_t a_count, bool a_forceEquip, std::uint32_t a_arg4, std::uint32_t a_arg5);                                                                                    // 57
+		virtual void                    DoTrap1(TrapData& a_data);                                                                                                                                                                                   // 58 - { return; }
+		virtual void                    DoTrap2(TrapEntry* a_trap, TargetEntry* a_target);                                                                                                                                                           // 59 - { return; }
+		virtual void                    AddObjectToContainer(TESBoundObject* a_object, ExtraDataList* a_extraList, std::int32_t a_count, TESObjectREFR* a_fromRefr);                                                                                 // 5A
+		virtual NiPoint3                GetLookingAtLocation() const;                                                                                                                                                                                // 5B
+		virtual MagicCaster*            GetMagicCaster(MagicSystem::CastingSource a_source);                                                                                                                                                         // 5C
+		virtual MagicTarget*            GetMagicTarget();                                                                                                                                                                                            // 5D
+		virtual bool                    IsChild() const;                                                                                                                                                                                             // 5E - { return false; }
+		virtual TESActorBase*           GetTemplateActorBase();                                                                                                                                                                                      // 5F - { return 0; }
+		virtual void                    SetTemplateActorBase(TESActorBase* a_template);                                                                                                                                                              // 60 - { return; }
+		virtual BSFaceGenNiNode*        GetFaceNodeSkinned();                                                                                                                                                                                        // 61 - { return 0; }
+		virtual BSFaceGenNiNode*        GetFaceNode();                                                                                                                                                                                               // 62 - { return GetFaceNodeSkinned(); }
+		virtual BSFaceGenAnimationData* GetFaceGenAnimationData();                                                                                                                                                                                   // 63 - { return 0; }
+		virtual bool                    ClampToGround();                                                                                                                                                                                             // 64
+		virtual bool                    DetachHavok(NiAVObject* a_obj3D);                                                                                                                                                                            // 65
+		virtual void                    InitHavok();                                                                                                                                                                                                 // 66
+		virtual void                    Unk_67(void);                                                                                                                                                                                                // 67 - { return; }
+		virtual void                    Unk_68(void);                                                                                                                                                                                                // 68 - { return; }
+		virtual void                    Unk_69(void);                                                                                                                                                                                                // 69 - { return; }
+		virtual NiAVObject*             Load3D(bool a_backgroundLoading);                                                                                                                                                                            // 6A
+		virtual void                    Release3DRelatedData();                                                                                                                                                                                      // 6B
+		virtual void                    Set3D(NiAVObject* a_object, bool a_queue3DTasks = true);                                                                                                                                                     // 6C
+		virtual bool                    ShouldBackgroundClone() const;                                                                                                                                                                               // 6D
+		virtual void                    Unk_6E(void);                                                                                                                                                                                                // 6E - { return; }
+		virtual NiAVObject*             Get3D1(bool a_firstPerson) const;                                                                                                                                                                            // 6F - { return Get3D2(); }
+		virtual NiAVObject*             Get3D2() const;                                                                                                                                                                                              // 70
+		virtual bool                    Is3rdPersonVisible() const;                                                                                                                                                                                  // 71 - { return true; }
+#ifdef SKYRIM_SUPPORT_AE
+		virtual bool PopulateGraphProjectsToLoad(void) const;  // 72
+#else
+		using GraphProjects = BSScrapArray<BSStaticStringT<260>>;
+		static_assert(sizeof(BSStaticStringT<260>) == 0x118);
+		static_assert(sizeof(GraphProjects) == 0x20);
+
+		// Call reserve(2) on an empty array. Keep it on the same thread and copy out the strings.
+		// Each path points into its own storage. Moving entries or reallocating invalidates those pointers.
+		// The return value does not guarantee that a path was appended.
+		virtual bool PopulateGraphProjectsToLoad(NiNode* a_root, GraphProjects& a_projects) const;  // 72
+#endif
+		virtual NiPoint3 GetBoundMin() const;                                // 73
+		virtual NiPoint3 GetBoundMax() const;                                // 74
+		virtual void     Unk_75(void);                                       // 75 - { return 0; }
+		virtual bool     InitNonNPCAnimation(NiNode& a_nodeForAnim);         // 76
+		virtual bool     CheckAndFixSkinAndBoneOrder(NiNode& a_nodeToTest);  // 77
+#ifdef SKYRIM_SUPPORT_AE
+		virtual void Unk_78(void);  // 78
+#else
+		// Graph setup failed. Requires a valid base record. A false result can still have side effects.
+		virtual bool InitFallbackAnimation(NiNode& a_root);  // 78 - SE 2A38D0
+#endif
+		virtual void                              ModifyAnimationUpdateData(BSAnimationUpdateData& a_data);                             // 79 - { return; }
+		virtual bool                              ShouldSaveAnimationOnUnloading() const;                                               // 7A
+		virtual bool                              ShouldSaveAnimationOnSaving() const;                                                  // 7B
+		virtual bool                              ShouldPerformRevert() const;                                                          // 7C - { return true; }
+		virtual void                              UpdateAnimation(float a_delta);                                                       // 7D
+		virtual const BSTSmartPointer<BipedAnim>& GetBiped1(bool a_firstPerson) const;                                                  // 7E - { return GetBiped2(); }
+		virtual const BSTSmartPointer<BipedAnim>& GetBiped2() const;                                                                    // 7F
+		virtual const BSTSmartPointer<BipedAnim>& GetCurrentBiped() const;                                                              // 80 - { return GetBiped2(); }
+		virtual void                              SetBiped(const BSTSmartPointer<BipedAnim>& a_biped);                                  // 81 - { return; }
+		virtual void                              RemoveWeapon(BIPED_OBJECT equipIndex);                                                // 82 - { return; }
+		virtual void                              Unk_83(void);                                                                         // 83 - { return; }
+		virtual void                              SetObjectReference(TESBoundObject* a_object);                                         // 84 - sets flag 24 if the object has destructibles
+		virtual void                              MoveHavok(bool a_forceRec);                                                           // 85
+		virtual void                              GetLinearVelocity(NiPoint3& a_velocity) const;                                        // 86
+		virtual void                              SetActionComplete(bool a_set);                                                        // 87 - { return; }
+		virtual void                              SetMovementComplete(bool a_set);                                                      // 88 - { return; }
+		virtual void                              Disable();                                                                            // 89
+		virtual void                              ResetInventory(bool a_leveledOnly);                                                   // 8A
+		virtual NiNode*                           GetFireNode();                                                                        // 8B - { return 0; }
+		virtual void                              SetFireNode(NiNode* a_fireNode);                                                      // 8C - { return; }
+		virtual NiAVObject*                       GetCurrent3D() const;                                                                 // 8D - { return Get3D2(); }
+		virtual Explosion*                        AsExplosion();                                                                        // 8E - { return 0; }
+		virtual Projectile*                       AsProjectile();                                                                       // 8F - { return 0; }
+		virtual bool                              OnAddCellPerformQueueReference(TESObjectCELL& a_cell) const;                          // 90 - { return true; }
+		virtual void                              DoMoveToHigh();                                                                       // 91 - { return; }
+		virtual void                              TryMoveToMiddleLow();                                                                 // 92 - { return; }
+		virtual bool                              TryChangeSkyCellActorsProcessLevel();                                                 // 93 - { return false; }
+		virtual void                              Unk_94(void);                                                                         // 94 - { return; }
+		virtual void                              TryUpdateActorLastSeenTime();                                                         // 95 - { return; }
+		virtual void                              Unk_96(void);                                                                         // 96 - related to lockpicking
+		virtual TESObjectCELL*                    GetSaveParentCell() const;                                                            // 97
+		virtual void                              SetParentCell(TESObjectCELL* a_cell);                                                 // 98
+		virtual bool                              IsDead(bool a_notEssential = true) const;                                             // 99
+		virtual BSAnimNoteReceiver*               CreateAnimNoteReceiver();                                                             // 9A
+		virtual BSAnimNoteReceiver*               GetAnimNoteReceiver();                                                                // 9B
+		virtual bool                              ProcessInWater(hkpCollidable* a_collidable, float a_waterHeight, float a_deltaTime);  // 9C
+		virtual bool                              ApplyCurrent(float a_velocityTime, const hkVector4& a_velocity);                      // 9D - { return 0; }
+		virtual TESAmmo*                          GetCurrentAmmo() const;                                                               // 9E - { return 0; }
+		virtual BGSDecalGroup*                    GetDecalGroup() const;                                                                // 9F
+		virtual bool                              Unk_A0(NiAVObject* a_node, float& a_angleX, float& a_angleZ, NiPoint3& a_pos) const;  // A0
+		virtual void                              UnequipItem(std::uint64_t a_arg1, TESBoundObject* a_object);                          // A1 - { return; }
 
 		static ObjectRefHandle          CreateReference(ObjectRefHandle& a_handleOut, FormType a_formType, bool a_addActorToProcessList);
 		static NiPointer<TESObjectREFR> LookupByHandle(RefHandle a_refHandle);
 		static bool                     LookupByHandle(RefHandle a_refHandle, NiPointer<TESObjectREFR>& a_refrOut);
 		static TESObjectREFR*           FindReferenceFor3D(NiAVObject* a_object3D);
 
-		bool                                    ActivateRef(TESObjectREFR* a_activator, std::uint8_t a_arg2, TESBoundObject* a_object, std::int32_t a_count, bool a_defaultProcessingOnly);
-		REFR_LOCK*                              AddLock();
-		DoorTeleportData*                       AddTeleport();
-		ModelReferenceEffect*                   ApplyArtObject(BGSArtObject* a_artObject, float a_duration = -1.0f, TESObjectREFR* a_facingRef = nullptr, bool a_faceTarget = false, bool a_attachToCamera = false, NiAVObject* a_attachNode = nullptr, bool a_interfaceEffect = false);
-		ShaderReferenceEffect*                  ApplyEffectShader(TESEffectShader* a_effectShader, float a_duration = -1.0f, TESObjectREFR* a_facingRef = nullptr, bool a_faceTarget = false, bool a_attachToCamera = false, NiAVObject* a_attachNode = nullptr, bool a_interfaceEffect = false);
-		bool                                    CanBeMoved();
-		ObjectRefHandle                         CreateRefHandle();
-		void                                    DoTrap(TrapData& a_data);
-		void                                    DoTrap(TrapEntry* a_trap, TargetEntry* a_target);
-		void                                    Enable(bool a_resetInventory);
-		NiAVObject*                             Get3D() const;
-		NiAVObject*                             Get3D(bool a_firstPerson) const;
-		TESNPC*                                 GetActorOwner();
-		NiPoint3                                GetAngle() const;
-		float                                   GetAngleX() const;
-		float                                   GetAngleY() const;
-		float                                   GetAngleZ() const;
-		float                                   GetBaseHeight() const;
-		TESBoundObject*                         GetBaseObject();
-		const TESBoundObject*                   GetBaseObject() const;
-		const BSTSmartPointer<BipedAnim>&       GetBiped() const;
-		const BSTSmartPointer<BipedAnim>&       GetBiped(bool a_firstPerson) const;
-		std::uint16_t                           GetCalcLevel(bool a_adjustLevel) const;
-		TESContainer*                           GetContainer() const;
-		BGSLocation*                            GetCurrentLocation() const;
-		const char*                             GetDisplayFullName();
-		float                                   GetDistance(TESObjectREFR* a_other, bool a_disabledRefs = false, bool a_ignoreWorldspace = false) const;
-		InventoryDropMap                        GetDroppedInventory();
-		InventoryDropMap                        GetDroppedInventory(std::function<bool(TESBoundObject&)> a_filter);
-		BGSEncounterZone*                       GetEncounterZone() const;
-		BGSLocation*                            GetEditorLocation() const;
-		bool                                    GetEditorLocation(NiPoint3& a_outPos, NiPoint3& a_outRot, TESForm*& a_outWorldOrCell, TESObjectCELL* a_fallback);
-		EnchantmentItem*                        GetEnchantment() const;
-		std::optional<double>                   GetEnchantmentCharge() const;
-		TESFaction*                             GetFactionOwner();
-		ObjectRefHandle                         GetHandle();
-		float                                   GetHeadingAngle(const RE::NiPoint3& a_pos, bool a_abs) const;
-		float                                   GetHeight() const;
-		InventoryItemMap                        GetInventory();
-		InventoryItemMap                        GetInventory(std::function<bool(TESBoundObject&)> a_filter, bool a_noInit = false);
-		std::int32_t                            GetInventoryCount(bool no_init = false);
-		InventoryCountMap                       GetInventoryCounts();
-		InventoryCountMap                       GetInventoryCounts(std::function<bool(TESBoundObject&)> a_filter, bool a_noInit = false);
+		bool                              ActivateRef(TESObjectREFR* a_activator, std::uint8_t a_arg2, TESBoundObject* a_object, std::int32_t a_count, bool a_defaultProcessingOnly);
+		REFR_LOCK*                        AddLock();
+		DoorTeleportData*                 AddTeleport();
+		ModelReferenceEffect*             ApplyArtObject(BGSArtObject* a_artObject, float a_duration = -1.0f, TESObjectREFR* a_facingRef = nullptr, bool a_faceTarget = false, bool a_attachToCamera = false, NiAVObject* a_attachNode = nullptr, bool a_interfaceEffect = false);
+		ShaderReferenceEffect*            ApplyEffectShader(TESEffectShader* a_effectShader, float a_duration = -1.0f, TESObjectREFR* a_facingRef = nullptr, bool a_faceTarget = false, bool a_attachToCamera = false, NiAVObject* a_attachNode = nullptr, bool a_interfaceEffect = false);
+		bool                              CanBeMoved();
+		ObjectRefHandle                   CreateRefHandle();
+		void                              DoTrap(TrapData& a_data);
+		void                              DoTrap(TrapEntry* a_trap, TargetEntry* a_target);
+		void                              Enable(bool a_resetInventory);
+		NiAVObject*                       Get3D() const;
+		NiAVObject*                       Get3D(bool a_firstPerson) const;
+		TESNPC*                           GetActorOwner();
+		NiPoint3                          GetAngle() const;
+		float                             GetAngleX() const;
+		float                             GetAngleY() const;
+		float                             GetAngleZ() const;
+		float                             GetBaseHeight() const;
+		TESBoundObject*                   GetBaseObject();
+		const TESBoundObject*             GetBaseObject() const;
+		const BSTSmartPointer<BipedAnim>& GetBiped() const;
+		const BSTSmartPointer<BipedAnim>& GetBiped(bool a_firstPerson) const;
+		std::uint16_t                     GetCalcLevel(bool a_adjustLevel) const;
+		TESContainer*                     GetContainer() const;
+		BGSLocation*                      GetCurrentLocation() const;
+		const char*                       GetDisplayFullName();
+		float                             GetDistance(TESObjectREFR* a_other, bool a_disabledRefs = false, bool a_ignoreWorldspace = false) const;
+		InventoryDropMap                  GetDroppedInventory();
+		InventoryDropMap                  GetDroppedInventory(std::function<bool(TESBoundObject&)> a_filter);
+		BGSEncounterZone*                 GetEncounterZone() const;
+		BGSLocation*                      GetEditorLocation() const;
+		bool                              GetEditorLocation(NiPoint3& a_outPos, NiPoint3& a_outRot, TESForm*& a_outWorldOrCell, TESObjectCELL* a_fallback);
+		EnchantmentItem*                  GetEnchantment() const;
+		std::optional<double>             GetEnchantmentCharge() const;
+		TESFaction*                       GetFactionOwner();
+		ObjectRefHandle                   GetHandle();
+		float                             GetHeadingAngle(const RE::NiPoint3& a_pos, bool a_abs) const;
+		float                             GetHeight() const;
+		InventoryItemMap                  GetInventory();
+		InventoryItemMap                  GetInventory(std::function<bool(TESBoundObject&)> a_filter, bool a_noInit = false);
+		std::int32_t                      GetInventoryCount(bool no_init = false);
+		InventoryCountMap                 GetInventoryCounts();
+		InventoryCountMap                 GetInventoryCounts(std::function<bool(TESBoundObject&)> a_filter, bool a_noInit = false);
+#ifndef SKYRIM_SUPPORT_AE
+		// Hold the interaction while inspecting it. Its participants are still handles.
+		[[nodiscard]] BSTSmartPointer<RefrInteraction> GetInteraction() const;
+#endif
 		InventoryChanges*                       GetInventoryChanges(bool a_noInit = false);
 		[[nodiscard]] RE::InventoryEntryData*   GetInventoryItemAt(std::int32_t a_index, bool a_isViewingContainer = false) const;
 		[[nodiscard]] std::int32_t              GetInventoryItemCount(bool a_isViewingContainer = false, bool a_playable = true) const;

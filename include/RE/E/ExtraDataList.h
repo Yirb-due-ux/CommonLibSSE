@@ -3,11 +3,17 @@
 #include "RE/B/BSAtomic.h"
 #include "RE/B/BSExtraData.h"
 #include "RE/B/BSPointerHandle.h"
+#ifndef SKYRIM_SUPPORT_AE
+#	include "RE/B/BSTSmartPointer.h"
+#endif
 #include "RE/E/ExtraDataTypes.h"
 #include "RE/E/ExtraFlags.h"
 #include "RE/E/ExtraLevCreaModifier.h"
 #include "RE/F/FormTypes.h"
 #include "RE/M/MemoryManager.h"
+#ifndef SKYRIM_SUPPORT_AE
+#	include "RE/R/RefrInteraction.h"
+#endif
 #include "RE/S/SoulLevels.h"
 
 namespace RE
@@ -180,22 +186,25 @@ namespace RE
 		const char*           GetDisplayName(TESBoundObject* a_baseObject);
 		BGSEncounterZone*     GetEncounterZone();
 		ExtraTextDisplayData* GetExtraTextDisplayData();
-		TESObjectREFR*        GetLinkedRef(BGSKeyword* a_keyword);
-		TESForm*              GetOwner();
-		SOUL_LEVEL            GetSoulLevel() const;
-		ObjectRefHandle       GetTeleportLinkedDoor();
-		bool                  HasQuestObjectAlias();
-		void                  SetActivateParent(TESObjectREFR* a_parentRef, float a_delay);
-		void                  SetCount(std::uint16_t a_count);
-		void                  SetEnchantment(EnchantmentItem* a_enchantment, std::uint16_t a_chargeAmount, bool a_removeOnUnequip);
-		void                  SetEncounterZone(BGSEncounterZone* a_zone);
-		void                  SetExtraFlags(ExtraFlags::Flag a_flags, bool a_enable);
-		void                  SetHeadingTargetRefHandle(ObjectRefHandle& a_handle);
-		void                  SetInventoryChanges(InventoryChanges* a_changes);
-		void                  SetLevCreaModifier(LEV_CREA_MODIFIER a_modifier);
-		void                  SetLinkedRef(TESObjectREFR* a_targetRef, BGSKeyword* a_keyword);
-		void                  SetOverrideName(const char* a_name);
-		void                  SetOwner(TESForm* a_owner);
+#ifndef SKYRIM_SUPPORT_AE
+		[[nodiscard]] BSTSmartPointer<RefrInteraction> GetInteraction() const;
+#endif
+		TESObjectREFR*  GetLinkedRef(BGSKeyword* a_keyword);
+		TESForm*        GetOwner();
+		SOUL_LEVEL      GetSoulLevel() const;
+		ObjectRefHandle GetTeleportLinkedDoor();
+		bool            HasQuestObjectAlias();
+		void            SetActivateParent(TESObjectREFR* a_parentRef, float a_delay);
+		void            SetCount(std::uint16_t a_count);
+		void            SetEnchantment(EnchantmentItem* a_enchantment, std::uint16_t a_chargeAmount, bool a_removeOnUnequip);
+		void            SetEncounterZone(BGSEncounterZone* a_zone);
+		void            SetExtraFlags(ExtraFlags::Flag a_flags, bool a_enable);
+		void            SetHeadingTargetRefHandle(ObjectRefHandle& a_handle);
+		void            SetInventoryChanges(InventoryChanges* a_changes);
+		void            SetLevCreaModifier(LEV_CREA_MODIFIER a_modifier);
+		void            SetLinkedRef(TESObjectREFR* a_targetRef, BGSKeyword* a_keyword);
+		void            SetOverrideName(const char* a_name);
+		void            SetOwner(TESForm* a_owner);
 
 	private:
 		BSExtraData* GetByTypeImpl(ExtraDataType a_type) const;
@@ -204,7 +213,7 @@ namespace RE
 
 		// members
 		BaseExtraList           _extraData;  // 00
-		mutable BSReadWriteLock _lock;       // 18
+		mutable BSReadWriteLock _lock;       // 10 (SE), 18 (AE)
 	};
 #ifndef SKYRIM_SUPPORT_AE
 	static_assert(sizeof(ExtraDataList) == 0x18);

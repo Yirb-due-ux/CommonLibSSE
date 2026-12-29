@@ -51,6 +51,23 @@ namespace RE
 			return *singleton;
 		}
 
+#ifndef SKYRIM_SUPPORT_AE
+		// These scale the timer delta. The player and target paths use different factors.
+		[[nodiscard]] float GetPlayerTimeUpdateMultiplier() const
+		{
+			using func_t = decltype(&VATS::GetPlayerTimeUpdateMultiplier);
+			static REL::Relocation<func_t> func{ REL::ID(43104) };  // VATS::GetPlayerTimeUpdateMultiplier, SE 0x759420
+			return func(this);
+		}
+
+		[[nodiscard]] float GetTargetTimeUpdateMultiplier() const
+		{
+			using func_t = decltype(&VATS::GetTargetTimeUpdateMultiplier);
+			static REL::Relocation<func_t> func{ REL::ID(43105) };  // VATS::GetTargetTimeUpdateMultiplier, SE 0x759520
+			return func(this);
+		}
+#endif
+
 		void SetMagicTimeSlowdown(float a_magicTimeSlowdown, float a_playerMagicTimeSlowdown)
 		{
 			using func_t = decltype(&VATS::SetMagicTimeSlowdown);

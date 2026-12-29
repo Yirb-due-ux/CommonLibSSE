@@ -309,6 +309,9 @@ namespace RE
 		~PlayerCharacter() override;  // 000
 
 		// override
+#ifndef SKYRIM_SUPPORT_AE
+		bool PopulateGraphProjectsToLoad(NiNode* a_root, GraphProjects& a_projects) const override;  // 072
+#endif
 		void RemoveWeapon(BIPED_OBJECT equipIndex) override;  // 082
 
 		// add

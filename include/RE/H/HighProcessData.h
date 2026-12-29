@@ -7,6 +7,7 @@
 #ifndef SKYRIM_SUPPORT_AE
 #	include "RE/B/BSAtomic.h"
 #	include "RE/B/BSPathing.h"
+#	include "RE/E/EmotionTypes.h"
 #endif
 #include "RE/B/BSPointerHandle.h"
 #include "RE/B/BSResourceHandle.h"
@@ -338,20 +339,24 @@ namespace RE
 		std::uint32_t                                         unk354;                      // 354
 		std::uint64_t                                         unk358;                      // 358
 		BSTSmartPointer<DialogueItem>                         greetTopic;                  // 360
-		std::uint32_t                                         unk368;                      // 368
-		RefHandle                                             unk36C;                      // 36C
-		ModelDBHandle                                         faceGenGeomHandle;           // 370
-		std::uint64_t                                         unk378;                      // 378
-		NiPointer<NiBillboardNode>                            healthBarNode;               // 380
-		float                                                 unk388;                      // 388
-		std::uint32_t                                         unk38C;                      // 38C
-		std::uint32_t                                         numberGuardsPursuing;        // 390
-		float                                                 reEquipArmorTimer;           // 394
-		BSSimpleList<SpellItem*>*                             leveledSpellList;            // 398
-		float                                                 detectionModifier;           // 3A0
-		float                                                 detectionModifierTimer;      // 3A4
-		float                                                 lightLevel;                  // 3A8
-		float                                                 sceneHeadTrackTimer;         // 3AC
+#ifdef SKYRIM_SUPPORT_AE
+		std::uint32_t unk368;  // 368
+#else
+		EmotionType dialogueEmotion;  // 368
+#endif
+		RefHandle                  unk36C;                  // 36C
+		ModelDBHandle              faceGenGeomHandle;       // 370
+		std::uint64_t              unk378;                  // 378
+		NiPointer<NiBillboardNode> healthBarNode;           // 380
+		float                      unk388;                  // 388
+		std::uint32_t              unk38C;                  // 38C
+		std::uint32_t              numberGuardsPursuing;    // 390
+		float                      reEquipArmorTimer;       // 394
+		BSSimpleList<SpellItem*>*  leveledSpellList;        // 398
+		float                      detectionModifier;       // 3A0
+		float                      detectionModifierTimer;  // 3A4
+		float                      lightLevel;              // 3A8
+		float                      sceneHeadTrackTimer;     // 3AC
 #ifdef SKYRIM_SUPPORT_AE
 		float pCapVoiceFailsafeTimer;  // 3B0
 #else
@@ -421,6 +426,7 @@ namespace RE
 	static_assert(sizeof(HighProcessData) == 0x478);
 #ifndef SKYRIM_SUPPORT_AE
 	static_assert(offsetof(HighProcessData, pathingRequest1) == 0x180);
+	static_assert(offsetof(HighProcessData, dialogueEmotion) == 0x368);
 	static_assert(offsetof(HighProcessData, pathingRequest2) == 0x188);
 	static_assert(offsetof(HighProcessData, pathingMsgQueue1) == 0x190);
 	static_assert(offsetof(HighProcessData, pathingMsgQueue2) == 0x198);

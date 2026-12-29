@@ -248,6 +248,20 @@ namespace RE
 		return xText ? xText : GetByType<ExtraTextDisplayData>();
 	}
 
+#ifndef SKYRIM_SUPPORT_AE
+	BSTSmartPointer<RefrInteraction> ExtraDataList::GetInteraction() const
+	{
+		// The native lookup leaves its output unchanged if the extra is missing.
+		BSTSmartPointer<RefrInteraction> interaction;
+		using func_t = void (*)(const ExtraDataList*, BSTSmartPointer<RefrInteraction>&);
+		static REL::Relocation<func_t> func{ REL::ID(11936) };  // ExtraDataList::GetInteraction, SE 0x127910
+		// Native lookup drops its inner read lock before acquiring the interaction reference.
+		BSReadLockGuard locker(_lock);
+		func(this, interaction);
+		return interaction;
+	}
+#endif
+
 	TESObjectREFR* ExtraDataList::GetLinkedRef(BGSKeyword* a_keyword)
 	{
 		BSReadLockGuard locker(_lock);

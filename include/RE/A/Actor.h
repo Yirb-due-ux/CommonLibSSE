@@ -343,37 +343,47 @@ namespace RE
 		void                    Unk_69(void) override;                                                                                                                                                                                                // 069 - verlet physics
 		NiAVObject*             Load3D(bool a_arg1) override;                                                                                                                                                                                         // 06A
 		void                    Set3D(NiAVObject* a_object, bool a_queue3DTasks = true) override;                                                                                                                                                     // 06C
-		bool                    PopulateGraphProjectsToLoad(void) const override;                                                                                                                                                                     // 072
-		NiPoint3                GetBoundMin() const override;                                                                                                                                                                                         // 073
-		NiPoint3                GetBoundMax() const override;                                                                                                                                                                                         // 074
-		void                    Unk_75(void) override;                                                                                                                                                                                                // 075 - "ActorValue GetWeaponSkill()"? really weird call, only works for right hand, and defaults to 1
-		void                    Unk_78(void) override;                                                                                                                                                                                                // 078
-		void                    ModifyAnimationUpdateData(BSAnimationUpdateData& a_data) override;                                                                                                                                                    // 079
-		bool                    ShouldSaveAnimationOnUnloading() const override;                                                                                                                                                                      // 07A - { return false; }
-		bool                    ShouldSaveAnimationOnSaving() const override;                                                                                                                                                                         // 07B
-		bool                    ShouldPerformRevert() const override;                                                                                                                                                                                 // 07C
-		void                    UpdateAnimation(float a_delta) override;                                                                                                                                                                              // 07D
-		void                    RemoveWeapon(BIPED_OBJECT equipIndex) override;                                                                                                                                                                       // 082
-		void                    SetObjectReference(TESBoundObject* a_object) override;                                                                                                                                                                // 084
-		void                    MoveHavok(bool a_forceRec) override;                                                                                                                                                                                  // 085
-		void                    GetLinearVelocity(NiPoint3& a_velocity) const override;                                                                                                                                                               // 086
-		void                    SetActionComplete(bool a_set) override;                                                                                                                                                                               // 087
-		void                    Disable() override;                                                                                                                                                                                                   // 089
-		void                    ResetInventory(bool a_leveledOnly) override;                                                                                                                                                                          // 08A
-		NiNode*                 GetFireNode() override;                                                                                                                                                                                               // 08B
-		void                    SetFireNode(NiNode* a_fireNode) override;                                                                                                                                                                             // 08C
-		bool                    OnAddCellPerformQueueReference(TESObjectCELL& a_cell) const override;                                                                                                                                                 // 090
-		void                    DoMoveToHigh() override;                                                                                                                                                                                              // 091
-		void                    TryMoveToMiddleLow() override;                                                                                                                                                                                        // 092
-		bool                    TryChangeSkyCellActorsProcessLevel() override;                                                                                                                                                                        // 093
-		void                    TryUpdateActorLastSeenTime() override;                                                                                                                                                                                // 095
-		void                    Unk_96(void) override;                                                                                                                                                                                                // 096
-		void                    SetParentCell(TESObjectCELL* a_cell) override;                                                                                                                                                                        // 098
-		bool                    IsDead(bool a_notEssential = true) const override;                                                                                                                                                                    // 099
-		bool                    ProcessInWater(hkpCollidable* a_collidable, float a_waterHeight, float a_deltaTime) override;                                                                                                                         // 09C
-		bool                    ApplyCurrent(float a_velocityTime, const hkVector4& a_velocity) override;                                                                                                                                             // 09D
-		TESAmmo*                GetCurrentAmmo() const override;                                                                                                                                                                                      // 09E
-		void                    UnequipItem(std::uint64_t a_arg1, TESBoundObject* a_object) override;                                                                                                                                                 // 0A1
+#ifdef SKYRIM_SUPPORT_AE
+		bool PopulateGraphProjectsToLoad(void) const override;  // 072
+#else
+		// Requires a live NPC base record.
+		bool PopulateGraphProjectsToLoad(NiNode* a_root, GraphProjects& a_projects) const override;  // 072
+#endif
+		NiPoint3 GetBoundMin() const override;  // 073
+		NiPoint3 GetBoundMax() const override;  // 074
+		void     Unk_75(void) override;         // 075 - "ActorValue GetWeaponSkill()"? really weird call, only works for right hand, and defaults to 1
+#ifdef SKYRIM_SUPPORT_AE
+		void Unk_78(void) override;  // 078
+#else
+		// The successful base path uses the current process to refresh both hands.
+		bool InitFallbackAnimation(NiNode& a_root) override;  // 078
+#endif
+		void     ModifyAnimationUpdateData(BSAnimationUpdateData& a_data) override;                             // 079
+		bool     ShouldSaveAnimationOnUnloading() const override;                                               // 07A - { return false; }
+		bool     ShouldSaveAnimationOnSaving() const override;                                                  // 07B
+		bool     ShouldPerformRevert() const override;                                                          // 07C
+		void     UpdateAnimation(float a_delta) override;                                                       // 07D
+		void     RemoveWeapon(BIPED_OBJECT equipIndex) override;                                                // 082
+		void     SetObjectReference(TESBoundObject* a_object) override;                                         // 084
+		void     MoveHavok(bool a_forceRec) override;                                                           // 085
+		void     GetLinearVelocity(NiPoint3& a_velocity) const override;                                        // 086
+		void     SetActionComplete(bool a_set) override;                                                        // 087
+		void     Disable() override;                                                                            // 089
+		void     ResetInventory(bool a_leveledOnly) override;                                                   // 08A
+		NiNode*  GetFireNode() override;                                                                        // 08B
+		void     SetFireNode(NiNode* a_fireNode) override;                                                      // 08C
+		bool     OnAddCellPerformQueueReference(TESObjectCELL& a_cell) const override;                          // 090
+		void     DoMoveToHigh() override;                                                                       // 091
+		void     TryMoveToMiddleLow() override;                                                                 // 092
+		bool     TryChangeSkyCellActorsProcessLevel() override;                                                 // 093
+		void     TryUpdateActorLastSeenTime() override;                                                         // 095
+		void     Unk_96(void) override;                                                                         // 096
+		void     SetParentCell(TESObjectCELL* a_cell) override;                                                 // 098
+		bool     IsDead(bool a_notEssential = true) const override;                                             // 099
+		bool     ProcessInWater(hkpCollidable* a_collidable, float a_waterHeight, float a_deltaTime) override;  // 09C
+		bool     ApplyCurrent(float a_velocityTime, const hkVector4& a_velocity) override;                      // 09D
+		TESAmmo* GetCurrentAmmo() const override;                                                               // 09E
+		void     UnequipItem(std::uint64_t a_arg1, TESBoundObject* a_object) override;                          // 0A1
 
 		// override (MagicTarget)
 		Actor*                       GetTargetStatsObject() override;      // 002 - { return this; }
@@ -518,7 +528,13 @@ namespace RE
 #else
 		virtual void ProcessTracking(float a_delta);  // 122 - SE 60D300
 #endif
-		virtual void  Unk_123(void);                                                                                              // 123
+#ifdef SKYRIM_SUPPORT_AE
+		virtual void Unk_123(void);  // 123
+#else
+		// Both native callers pass the frame delta. The SE implementation ignores it.
+		// The dialogue path requires a live current process.
+		virtual void ProcessFacialExpressions(float a_delta);  // 123 - SE 60DB50
+#endif
 		virtual void  CreateActorMover();                                                                                         // 124
 		virtual void  DestroyActorMover();                                                                                        // 125
 		virtual bool  ShouldRespondToActorCollision(const MovementMessageActorCollision& a_msg, const ActorHandlePtr& a_target);  // 126
@@ -579,22 +595,26 @@ namespace RE
 		// Borrowed weapon only. Re-query after changing equipment.
 		[[nodiscard]] TESObjectWEAP* GetWeapon(bool a_leftHand) const;
 #endif
-		InventoryEntryData*          GetAttackingWeapon();
-		const InventoryEntryData*    GetAttackingWeapon() const;
-		bhkCharacterController*      GetCharController() const;
-		void                         GetCollisionFilterInfo(CFilter& a_outCollisionFilterInfo);
-		NiPointer<Actor>             GetCommandingActor() const;
-		TESFaction*                  GetCrimeFaction();
-		const TESFaction*            GetCrimeFaction() const;
-		TESPackage*                  GetCurrentPackage();
-		const TESPackage*            GetCurrentPackage() const;
-		TESShout*                    GetCurrentShout();
-		const TESShout*              GetCurrentShout() const;
-		float                        GetBoundRadius() const;
-		InventoryEntryData*          GetEquippedEntryData(bool a_leftHand) const;
-		TESForm*                     GetEquippedObject(bool a_leftHand) const;
-		TESForm*                     GetEquippedObjectInSlot(const BGSEquipSlot* slot) const;
-		float                        GetEquippedWeight();
+		InventoryEntryData*       GetAttackingWeapon();
+		const InventoryEntryData* GetAttackingWeapon() const;
+		bhkCharacterController*   GetCharController() const;
+		void                      GetCollisionFilterInfo(CFilter& a_outCollisionFilterInfo);
+		NiPointer<Actor>          GetCommandingActor() const;
+		TESFaction*               GetCrimeFaction();
+		const TESFaction*         GetCrimeFaction() const;
+		TESPackage*               GetCurrentPackage();
+		const TESPackage*         GetCurrentPackage() const;
+		TESShout*                 GetCurrentShout();
+		const TESShout*           GetCurrentShout() const;
+		float                     GetBoundRadius() const;
+		InventoryEntryData*       GetEquippedEntryData(bool a_leftHand) const;
+		TESForm*                  GetEquippedObject(bool a_leftHand) const;
+		TESForm*                  GetEquippedObjectInSlot(const BGSEquipSlot* slot) const;
+		float                     GetEquippedWeight();
+#ifndef SKYRIM_SUPPORT_AE
+		// Returns zero for a valid vehicle or when bit 1 at 0x1FC is clear and the interaction extra exists.
+		[[nodiscard]] float GetEffectiveEquippedWeight();
+#endif
 		std::int32_t                 GetFactionRank(TESFaction* a_faction, bool a_isPlayer);
 		FIGHT_REACTION               GetFactionReaction(Actor* a_other) const;
 		std::int32_t                 GetGoldAmount(bool a_noInit = false);
@@ -709,65 +729,73 @@ namespace RE
 		bool                         WouldBeStealing(const TESObjectREFR* a_target) const;
 
 		// members
-		REX::EnumSet<BOOL_BITS, std::uint32_t>            boolBits;                           // 0E0
-		float                                             updateTargetTimer;                  // 0E4
-		REX::EnumSet<ACTOR_CRITICAL_STAGE, std::uint32_t> criticalStage;                      // 0E8
-		std::uint32_t                                     pad0EC;                             // 0EC
-		AIProcess*                                        currentProcess;                     // 0F0
-		ObjectRefHandle                                   dialogueItemTarget;                 // 0F8
-		ActorHandle                                       currentCombatTarget;                // 0FC
-		ActorHandle                                       myKiller;                           // 100
-		float                                             checkMyDeadBodyTimer;               // 104
-		float                                             voiceTimer;                         // 108
-		float                                             underWaterTimer;                    // 10C
-		std::int32_t                                      thiefCrimeStamp;                    // 110
-		std::int32_t                                      actionValue;                        // 114
-		float                                             timerOnAction;                      // 118
-		std::uint32_t                                     unk11C;                             // 11C
-		NiPoint3                                          editorLocCoord;                     // 120
-		float                                             editorLocRot;                       // 12C
-		TESForm*                                          editorLocForm;                      // 130
-		BGSLocation*                                      editorLocation;                     // 138
-		ActorMover*                                       actorMover;                         // 140
-		BSTSmartPointer<MovementControllerNPC>            movementController;                 // 148
-		TESPackage*                                       unk150;                             // 150
-		CombatController*                                 combatController;                   // 158
-		TESFaction*                                       vendorFaction;                      // 160
-		AITimeStamp                                       calculateVendorFactionTimer;        // 168
-		EmotionType                                       emotionType;                        // 16C
-		std::uint32_t                                     emotionValue;                       // 170
-		std::uint32_t                                     unk174;                             // 174
-		std::uint32_t                                     unk178;                             // 178
-		std::uint32_t                                     intimidateBribeDayStamp;            // 17C
-		std::uint64_t                                     unk180;                             // 180
-		BSTSmallArray<SpellItem*>                         addedSpells;                        // 188
-		ActorMagicCaster*                                 magicCasters[SlotTypes::kTotal];    // 1A0
-		MagicItem*                                        selectedSpells[SlotTypes::kTotal];  // 1C0
-		TESForm*                                          selectedPower;                      // 1E0
-		std::uint32_t                                     unk1E8;                             // 1E8
-		std::uint32_t                                     pad1EC;                             // 1EC
-		TESRace*                                          race;                               // 1F0
-		float                                             equippedWeight;                     // 1F8
-		REX::EnumSet<BOOL_FLAGS, std::uint32_t>           boolFlags;                          // 1FC
-		ActorValueStorage                                 avStorage;                          // 200
-		BGSDialogueBranch*                                exclusiveBranch;                    // 220
-		Modifiers                                         healthModifiers;                    // 228
-		Modifiers                                         magickaModifiers;                   // 234
-		Modifiers                                         staminaModifiers;                   // 240
-		Modifiers                                         voicePointsModifiers;               // 24C
-		float                                             lastUpdate;                         // 258
-		std::uint32_t                                     lastSeenTime;                       // 25C
-		BSTSmartPointer<BipedAnim>                        biped;                              // 260
-		float                                             armorRating;                        // 268
-		float                                             armorBaseFactorSum;                 // 26C
-		std::int8_t                                       soundCallBackSet;                   // 270
-		std::uint8_t                                      unk271;                             // 271
-		std::uint8_t                                      unk272;                             // 272
-		std::uint8_t                                      unk273;                             // 273
-		std::uint32_t                                     unk274;                             // 274
-		std::uint64_t                                     unk278;                             // 278
-		std::uint64_t                                     unk280;                             // 280
-		REX::W32::CRITICAL_SECTION                        unk288;                             // 288 - havok related
+		REX::EnumSet<BOOL_BITS, std::uint32_t>            boolBits;              // 0E0
+		float                                             updateTargetTimer;     // 0E4
+		REX::EnumSet<ACTOR_CRITICAL_STAGE, std::uint32_t> criticalStage;         // 0E8
+		std::uint32_t                                     pad0EC;                // 0EC
+		AIProcess*                                        currentProcess;        // 0F0
+		ObjectRefHandle                                   dialogueItemTarget;    // 0F8
+		ActorHandle                                       currentCombatTarget;   // 0FC
+		ActorHandle                                       myKiller;              // 100
+		float                                             checkMyDeadBodyTimer;  // 104
+		float                                             voiceTimer;            // 108
+		float                                             underWaterTimer;       // 10C
+		std::int32_t                                      thiefCrimeStamp;       // 110
+		std::int32_t                                      actionValue;           // 114
+		float                                             timerOnAction;         // 118
+#ifdef SKYRIM_SUPPORT_AE
+		std::uint32_t unk11C;  // 11C
+#else
+		float newHeadTrackTargetTimer;  // 11C - seconds
+#endif
+		NiPoint3                               editorLocCoord;                     // 120
+		float                                  editorLocRot;                       // 12C
+		TESForm*                               editorLocForm;                      // 130
+		BGSLocation*                           editorLocation;                     // 138
+		ActorMover*                            actorMover;                         // 140
+		BSTSmartPointer<MovementControllerNPC> movementController;                 // 148
+		TESPackage*                            unk150;                             // 150
+		CombatController*                      combatController;                   // 158
+		TESFaction*                            vendorFaction;                      // 160
+		AITimeStamp                            calculateVendorFactionTimer;        // 168
+		EmotionType                            emotionType;                        // 16C
+		std::uint32_t                          emotionValue;                       // 170
+		std::uint32_t                          unk174;                             // 174
+		std::uint32_t                          unk178;                             // 178
+		std::uint32_t                          intimidateBribeDayStamp;            // 17C
+		std::uint64_t                          unk180;                             // 180
+		BSTSmallArray<SpellItem*>              addedSpells;                        // 188
+		ActorMagicCaster*                      magicCasters[SlotTypes::kTotal];    // 1A0
+		MagicItem*                             selectedSpells[SlotTypes::kTotal];  // 1C0
+		TESForm*                               selectedPower;                      // 1E0
+#ifdef SKYRIM_SUPPORT_AE
+		std::uint32_t unk1E8;  // 1E8
+#else
+		ObjectRefHandle vehicle;  // 1E8 - SetVehicle uses a separate extra for actor targets
+#endif
+		std::uint32_t                           pad1EC;                // 1EC
+		TESRace*                                race;                  // 1F0
+		float                                   equippedWeight;        // 1F8
+		REX::EnumSet<BOOL_FLAGS, std::uint32_t> boolFlags;             // 1FC
+		ActorValueStorage                       avStorage;             // 200
+		BGSDialogueBranch*                      exclusiveBranch;       // 220
+		Modifiers                               healthModifiers;       // 228
+		Modifiers                               magickaModifiers;      // 234
+		Modifiers                               staminaModifiers;      // 240
+		Modifiers                               voicePointsModifiers;  // 24C
+		float                                   lastUpdate;            // 258
+		std::uint32_t                           lastSeenTime;          // 25C
+		BSTSmartPointer<BipedAnim>              biped;                 // 260
+		float                                   armorRating;           // 268
+		float                                   armorBaseFactorSum;    // 26C
+		std::int8_t                             soundCallBackSet;      // 270
+		std::uint8_t                            unk271;                // 271
+		std::uint8_t                            unk272;                // 272
+		std::uint8_t                            unk273;                // 273
+		std::uint32_t                           unk274;                // 274
+		std::uint64_t                           unk278;                // 278
+		std::uint64_t                           unk280;                // 280
+		REX::W32::CRITICAL_SECTION              unk288;                // 288 - havok related
 
 	private:
 		void        CalculateCurrentVendorFaction() const;
@@ -776,6 +804,8 @@ namespace RE
 	};
 #ifndef SKYRIM_SUPPORT_AE
 	static_assert(sizeof(Actor) == 0x2B0);
+	static_assert(offsetof(Actor, newHeadTrackTargetTimer) == 0x11C);
+	static_assert(offsetof(Actor, vehicle) == 0x1E8);
 #else
 	static_assert(sizeof(Actor) == 0x2B8);
 #endif

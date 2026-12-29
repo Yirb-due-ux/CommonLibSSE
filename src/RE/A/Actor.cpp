@@ -542,6 +542,15 @@ namespace RE
 		return nullptr;
 	}
 
+#ifndef SKYRIM_SUPPORT_AE
+	float Actor::GetEffectiveEquippedWeight()
+	{
+		using func_t = decltype(&Actor::GetEffectiveEquippedWeight);
+		static REL::Relocation<func_t> func{ REL::ID(37333) };  // Actor::GetEffectiveEquippedWeight, SE 0x6195D0
+		return func(this);
+	}
+#endif
+
 	float Actor::GetEquippedWeight()
 	{
 		if (equippedWeight < 0.0f) {

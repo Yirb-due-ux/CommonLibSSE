@@ -18,11 +18,14 @@ namespace RE
 		~ExtraInteraction() override;  // 00
 
 		// override (BSExtraData)
-		ExtraDataType GetType() const override;                             // 01 - { reutrn kInteraction; }
-		bool          IsNotEqual(const BSExtraData* a_rhs) const override;  // 02 - { return unk10 != a_rhs->unk10; }
+		ExtraDataType GetType() const override;                             // 01 - { return kInteraction; }
+		bool          IsNotEqual(const BSExtraData* a_rhs) const override;  // 02 - { return interaction != a_rhs->interaction; }
 
 		// members
 		BSTSmartPointer<RefrInteraction> interaction;  // 10
 	};
 	static_assert(sizeof(ExtraInteraction) == 0x18);
+#ifndef SKYRIM_SUPPORT_AE
+	static_assert(offsetof(ExtraInteraction, interaction) == 0x10);
+#endif
 }

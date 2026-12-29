@@ -465,6 +465,13 @@ namespace RE
 		return results;
 	}
 
+#ifndef SKYRIM_SUPPORT_AE
+	BSTSmartPointer<RefrInteraction> TESObjectREFR::GetInteraction() const
+	{
+		return extraList.GetInteraction();
+	}
+#endif
+
 	// this does not behave like Skyrim's implementation; Skyrim's does not attempt to initialize the container.
 	// which is why we have to add "no_init" here if we don't want that to happen.
 	InventoryChanges* TESObjectREFR::GetInventoryChanges(bool a_noInit)

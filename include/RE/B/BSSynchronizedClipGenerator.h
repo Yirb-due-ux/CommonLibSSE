@@ -1,12 +1,15 @@
 #pragma once
 
 #ifndef SKYRIM_SUPPORT_AE
+#	include "RE/B/BSPointerHandle.h"
 #	include "RE/H/hkQsTransform.h"
 #	include "RE/H/hkbGenerator.h"
 
 // Synchronized clip alignment, character roles and mark progress.
 namespace RE
 {
+	class BGSSynchronizedAnimationManager;
+
 	// SE 1.5.97 D25C0 registers members at 1737450.
 	class BSSynchronizedClipGenerator : public hkbGenerator
 	{
@@ -17,6 +20,22 @@ namespace RE
 		BSSynchronizedClipGenerator(const BSSynchronizedClipGenerator&) = delete;
 		BSSynchronizedClipGenerator& operator=(const BSSynchronizedClipGenerator&) = delete;
 		~BSSynchronizedClipGenerator() override;  // 00
+
+		// Resolve through the live manager. The returned handle does not keep the lead alive.
+		[[nodiscard]] static ObjectRefHandle GetLeadForSceneContaining(const ObjectRefHandle& a_member)
+		{
+			static REL::Relocation<BGSSynchronizedAnimationManager**> singleton{ REL::ID(514960) };  // BGSSynchronizedAnimationManager singleton, SE 0x2EFF990
+			auto                                                      manager = *singleton;
+			ObjectRefHandle                                           lead;
+			if (!manager || !a_member) {
+				return lead;
+			}
+
+			using func_t = ObjectRefHandle* (*)(const BGSSynchronizedAnimationManager*, ObjectRefHandle&, const ObjectRefHandle&);
+			static REL::Relocation<func_t> func{ REL::ID(32056) };  // BGSSynchronizedAnimationManager::GetLeadForSceneContaining, SE 0x4EDAA0
+			func(manager, lead, a_member);
+			return lead;
+		}
 
 		std::uint8_t pad48[8];                       // 48
 		alignas(16) hkbGenerator* pClipGenerator;    // 50

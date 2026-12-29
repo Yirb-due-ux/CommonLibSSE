@@ -185,6 +185,8 @@ namespace RE
 		// Pass the owning actor to release its furniture marker when available.
 		void               ClearFurnitureForActor(Actor* a_actor);
 		[[nodiscard]] bool HasHeadtrackTargetRequest() const noexcept;
+		// Eligibility only. A search can still fail to find a target.
+		[[nodiscard]] bool CanSelectDefaultHeadtrackTarget() const;
 		void               SetFurniture(Actor* a_actor, const ObjectRefHandle& a_furniture);
 		void               SetTarget(Actor* a_actor, const ObjectRefHandle& a_target);
 #endif

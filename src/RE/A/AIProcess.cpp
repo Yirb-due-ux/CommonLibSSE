@@ -66,6 +66,13 @@ namespace RE
 		return middleHigh && middleHigh->hasHeadtrackTargetRequest;
 	}
 
+	bool AIProcess::CanSelectDefaultHeadtrackTarget() const
+	{
+		using func_t = decltype(&AIProcess::CanSelectDefaultHeadtrackTarget);
+		static REL::Relocation<func_t> func{ REL::ID(38481) };  // AIProcess::CanSelectDefaultHeadtrackTarget, SE 0x659820
+		return func(this);
+	}
+
 	void AIProcess::SetFurniture(Actor* a_actor, const ObjectRefHandle& a_furniture)
 	{
 		// An invalid handle or a sit/sleep transition can tail-call ClearFurniture(nullptr).
