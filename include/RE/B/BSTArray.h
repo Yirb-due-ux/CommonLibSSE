@@ -392,6 +392,7 @@ namespace RE
 		using const_iterator = const_pointer;
 
 		static constexpr bool HAS_LOCAL_STORAGE = requires(const Allocator& a_allocator) { a_allocator.local(); };
+		static constexpr bool USES_SCRAP_HEAP = std::is_same_v<allocator_type, BSScrapArrayAllocator>;
 
 		BSTArray() = default;
 
@@ -496,9 +497,14 @@ namespace RE
 				}
 			}
 
-			set_allocator_traits(a_rhs.data(), a_rhs.capacity());
+			if constexpr (USES_SCRAP_HEAP) {
+				// The block must be returned to the heap that allocated it.
+				allocator_type::operator=(std::move(a_rhs));
+			} else {
+				set_allocator_traits(a_rhs.data(), a_rhs.capacity());
+				a_rhs.set_allocator_traits(nullptr, 0);
+			}
 			set_size(a_rhs.size());
-			a_rhs.set_allocator_traits(nullptr, 0);
 			a_rhs.set_size(0);
 			return *this;
 		}
@@ -687,7 +693,7 @@ namespace RE
 			if (oldData) {
 				const auto oldCapacity = capacity();
 				if (newData && newData != oldData) {
-					if constexpr (HAS_LOCAL_STORAGE && std::is_nothrow_move_constructible_v<value_type> && !std::is_trivially_copyable_v<value_type>) {
+					if constexpr ((HAS_LOCAL_STORAGE || USES_SCRAP_HEAP) && std::is_nothrow_move_constructible_v<value_type> && !std::is_trivially_copyable_v<value_type>) {
 						std::uninitialized_move_n(oldData, size(), newData);
 						std::destroy_n(oldData, size());
 					} else {
