@@ -260,12 +260,14 @@ set(SOURCES
 	include/RE/B/BSFaceGenKeyframeMultiple.h
 	include/RE/B/BSFaceGenManager.h
 	include/RE/B/BSFaceGenModel.h
+	include/RE/B/BSFaceGenModelExtraData.h
 	include/RE/B/BSFaceGenNiNode.h
 	include/RE/B/BSFadeNode.h
 	include/RE/B/BSFadeNodeCuller.h
 	include/RE/B/BSFile.h
 	include/RE/B/BSFixedString.h
 	include/RE/B/BSFlattenedBoneTree.h
+	include/RE/B/BSFootIkFeedback.h
 	include/RE/B/BSFurnitureMarkerNode.h
 	include/RE/B/BSGameSound.h
 	include/RE/B/BSGamepadDevice.h
@@ -273,6 +275,7 @@ set(SOURCES
 	include/RE/B/BSGeometryListCullingProcess.h
 	include/RE/B/BSGrassShaderProperty.h
 	include/RE/B/BSHandleRefObject.h
+	include/RE/B/BSIFootIkRaycastInterfaceDB.h
 	include/RE/B/BSIInputDevice.h
 	include/RE/B/BSIMusicTrack.h
 	include/RE/B/BSIMusicType.h
@@ -524,6 +527,7 @@ set(SOURCES
 	include/RE/C/CFilter.h
 	include/RE/C/CRC.h
 	include/RE/C/CXAPOBase.h
+	include/RE/C/CachedRaycastData.h
 	include/RE/C/Calendar.h
 	include/RE/C/CalmEffect.h
 	include/RE/C/CharEvent.h
@@ -1080,10 +1084,15 @@ set(SOURCES
 	include/RE/H/hkaBone.h
 	include/RE/H/hkaDefaultAnimationControl.h
 	include/RE/H/hkaDefaultAnimationControlMapperData.h
+	include/RE/H/hkaFootPlacementIkSolver.h
+	include/RE/H/hkaPose.h
 	include/RE/H/hkaRagdollInstance.h
+	include/RE/H/hkaRaycastInterface.h
 	include/RE/H/hkaSkeleton.h
 	include/RE/H/hkaSkeletonMapper.h
 	include/RE/H/hkaSkeletonMapperData.h
+	include/RE/H/hkaSplineCompressedAnimation.h
+	include/RE/H/hkaTwoJointsIkSolver.h
 	include/RE/H/hkbAnimationBindingSet.h
 	include/RE/H/hkbAssetBundleStringData.h
 	include/RE/H/hkbBehaviorGraph.h
@@ -1119,6 +1128,8 @@ set(SOURCES
 	include/RE/H/hkbEventsFromRangeModifier.h
 	include/RE/H/hkbExpressionData.h
 	include/RE/H/hkbExpressionDataArray.h
+	include/RE/H/hkbFootIkDriver.h
+	include/RE/H/hkbFootIkDriverInfo.h
 	include/RE/H/hkbGenerator.h
 	include/RE/H/hkbGeneratorOutput.h
 	include/RE/H/hkbGetUpModifier.h
@@ -1158,6 +1169,7 @@ set(SOURCES
 	include/RE/H/hkp3AxisSweep.h
 	include/RE/H/hkpAabbPhantom.h
 	include/RE/H/hkpAction.h
+	include/RE/H/hkpAgentNnEntry.h
 	include/RE/H/hkpAgentNnTrack.h
 	include/RE/H/hkpAllCdPointCollector.h
 	include/RE/H/hkpAllRayHitCollector.h
@@ -1205,6 +1217,7 @@ set(SOURCES
 	include/RE/H/hkpEntityListener.h
 	include/RE/H/hkpFixedRigidMotion.h
 	include/RE/H/hkpKeyframedRigidMotion.h
+	include/RE/H/hkpLandscapeShapes.h
 	include/RE/H/hkpLimitedHingeConstraintData.h
 	include/RE/H/hkpLinearCastCollisionInput.h
 	include/RE/H/hkpLinearCastInput.h
@@ -1239,6 +1252,7 @@ set(SOURCES
 	include/RE/H/hkpShapeRayCastOutput.h
 	include/RE/H/hkpShapeType.h
 	include/RE/H/hkpSimpleCollisionResponse.h
+	include/RE/H/hkpSimpleConstraintContactMgr.h
 	include/RE/H/hkpSimpleShapePhantom.h
 	include/RE/H/hkpSimpleWorldRayCaster.h
 	include/RE/H/hkpSimplexSolver.h
@@ -1465,6 +1479,7 @@ set(SOURCES
 	include/RE/N/NiAnimationKey.h
 	include/RE/N/NiBackToFrontAccumulator.h
 	include/RE/N/NiBillboardNode.h
+	include/RE/N/NiBinaryExtraData.h
 	include/RE/N/NiBinaryStream.h
 	include/RE/N/NiBoneMatrixSetterI.h
 	include/RE/N/NiBooleanExtraData.h
@@ -2069,6 +2084,7 @@ set(SOURCES
 	src/RE/B/bhkRigidBody.cpp
 	src/RE/C/CFilter.cpp
 	src/RE/C/Calendar.cpp
+	src/RE/C/Character.cpp
 	src/RE/C/ChestsLooted.cpp
 	src/RE/C/CollisionLayers.cpp
 	src/RE/C/Color.cpp
@@ -2154,11 +2170,17 @@ set(SOURCES
 	src/RE/H/hkReferencedObject.cpp
 	src/RE/H/hkStringPtr.cpp
 	src/RE/H/hkVector4.cpp
+	src/RE/H/hkaFootPlacementIkSolver.cpp
+	src/RE/H/hkaPose.cpp
+	src/RE/H/hkaRaycastInterface.cpp
+	src/RE/H/hkaTwoJointsIkSolver.cpp
 	src/RE/H/hkbBehaviorGraph.cpp
 	src/RE/H/hkbBehaviorGraphInternalState.cpp
 	src/RE/H/hkbBlendCurveUtils.cpp
 	src/RE/H/hkbBlendingTransitionEffect.cpp
 	src/RE/H/hkbBlendingTransitionEffectUtils.cpp
+	src/RE/H/hkbFootIkDriver.cpp
+	src/RE/H/hkbFootIkDriverInfo.cpp
 	src/RE/H/hkbGeneratorOutput.cpp
 	src/RE/H/hkbNode.cpp
 	src/RE/H/hkpAabbPhantom.cpp

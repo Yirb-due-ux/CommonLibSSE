@@ -1,6 +1,9 @@
 #pragma once
 
 #include "RE/A/Actor.h"
+#ifndef SKYRIM_SUPPORT_AE
+#	include "RE/M/Movement.h"
+#endif
 
 namespace RE
 {
@@ -24,6 +27,11 @@ namespace RE
 				kDontHavokSettle = 1 << 29
 			};
 		};
+
+#ifndef SKYRIM_SUPPORT_AE
+		// Use a live output record. SE replaces the reference in typeName on success.
+		[[nodiscard]] bool GetMovementTypeData(std::uint32_t a_type, Movement::TypeData& a_out) const;
+#endif
 
 		~Character() override;  // 000
 

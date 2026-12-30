@@ -44,7 +44,9 @@ namespace RE
 		virtual void InitHavok(NiAVObject* a_sceneObject, NiAVObject* a_root);  // 36
 
 #ifndef SKYRIM_SUPPORT_AE
-		inline static constexpr REL::ID Unk32ID{ 76018 };  // SE 1.5.97
+		inline static constexpr REL::ID Unk32ID{ 76018 };              // SE 1.5.97
+		inline static constexpr REL::ID FrameDeltaTimeID{ 512261 };    // SE 0x1E083A8, DA66AB
+		inline static constexpr REL::ID PhysicsDeltaTimeID{ 512263 };  // SE 0x1E083B0, DA679A
 #endif
 
 		static float GetWorldScale()

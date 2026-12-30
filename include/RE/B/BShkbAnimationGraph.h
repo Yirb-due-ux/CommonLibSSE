@@ -15,6 +15,7 @@ namespace RE
 	class BShkFloatController;
 	class BSTransformDeltaEvent;
 	class hkbBehaviorGraph;
+	class TESObjectREFR;
 	struct BSAnimationGraphEvent;
 	struct hkbGeneratorOutput;
 
@@ -149,21 +150,26 @@ namespace RE
 		BSResource::ID*                unk1F8;                       // 1F8
 		void*                          projectDBData;                // 200 - BShkbHkxDB::ProjectDBData*
 		hkbBehaviorGraph*              behaviorGraph;                // 208
-		Actor*                         holder;                       // 210
-		BSFadeNode*                    rootNode;                     // 218
-		hkbGeneratorOutput*            generatorOutputs[2];          // 220
-		float                          interpolationAmounts[2];      // 230
-		bhkWorld*                      physicsWorld;                 // 238
-		std::uint16_t                  numAnimBones;                 // 240
-		std::uint8_t                   unk242;                       // 242
-		std::uint8_t                   unk243;                       // 243
-		std::uint16_t                  unk244;                       // 244
-		std::uint8_t                   unk246;                       // 246
-		std::uint8_t                   unk247;                       // 247
-		std::uint8_t                   unk248;                       // 248
-		std::uint8_t                   doFootIK;                     // 249
-		std::uint16_t                  unk24A;                       // 24A
-		std::uint32_t                  unk24C;                       // 24C
+#ifdef SKYRIM_SUPPORT_AE
+		Actor* holder;  // 210
+#else
+		TESObjectREFR* holder;  // 210 - Nullable. Animated furniture can also own a graph.
+#endif
+		BSFadeNode*         rootNode;                 // 218
+		hkbGeneratorOutput* generatorOutputs[2];      // 220
+		float               interpolationAmounts[2];  // 230
+		bhkWorld*           physicsWorld;             // 238
+		std::uint16_t       numAnimBones;             // 240
+		std::uint8_t        unk242;                   // 242
+		std::uint8_t        unk243;                   // 243
+		std::uint16_t       unk244;                   // 244
+		std::uint8_t        unk246;                   // 246
+		std::uint8_t        unk247;                   // 247
+		std::uint8_t        unk248;                   // 248
+		std::uint8_t        doFootIK;                 // 249
+		std::uint16_t       unk24A;                   // 24A
+		std::uint32_t       unk24C;                   // 24C
 	};
+	static_assert(offsetof(BShkbAnimationGraph, holder) == 0x210);
 	static_assert(sizeof(BShkbAnimationGraph) == 0x250);
 }

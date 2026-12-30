@@ -24,7 +24,10 @@ namespace RE
 		{
 			kWorldFromModel = 0,
 			kExtractedMotion = 1,
-			kPose = 2
+			kPose = 2,
+#ifndef SKYRIM_SUPPORT_AE
+			kFootIkControls = 11,  // SE 0x9F63AC checks the count and 0x9F6473 reads the fraction.
+#endif
 		};
 
 		enum class TrackType : std::int8_t

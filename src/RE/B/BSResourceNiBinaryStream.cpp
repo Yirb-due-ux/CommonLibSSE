@@ -1,5 +1,7 @@
 #include "RE/B/BSResourceNiBinaryStream.h"
 
+#include <memory>
+
 namespace RE
 {
 	BSResourceNiBinaryStream::BSResourceNiBinaryStream() :
@@ -27,6 +29,11 @@ namespace RE
 	BSResourceNiBinaryStream::~BSResourceNiBinaryStream()
 	{
 		dtor();
+#ifndef SKYRIM_SUPPORT_AE
+		// SE 0xC76340 already destroyed the stream at +0x20 without clearing
+		// the slot. Leave an empty member for the compiler-generated destructor.
+		std::construct_at(std::addressof(stream));
+#endif
 	}
 
 	bool BSResourceNiBinaryStream::good() const

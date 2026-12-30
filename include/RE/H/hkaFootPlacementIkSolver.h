@@ -6,10 +6,11 @@
 
 namespace RE
 {
+	class hkaPose;
 	class hkaRaycastInterface;
 	class hkaSkeleton;
 
-	// Skyrim SE 1.5.97 layout. Callable solver entry points are intentionally not exposed here.
+	// Skyrim SE 1.5.97 layout.
 	class hkaFootPlacementIkSolver : public hkReferencedObject
 	{
 	public:
@@ -111,6 +112,15 @@ namespace RE
 		static_assert(sizeof(Output) == 0x20);
 
 		~hkaFootPlacementIkSolver() override;  // 00
+
+#ifndef SKYRIM_SUPPORT_AE
+		inline static constexpr REL::ID DoFootPlacementID{ 56576 };  // DoFootPlacement, SE 0x9C1E70
+		// The SE Foot IK driver also calls this virtual destructor directly when it releases its legs.
+		using DeletingDestructor = hkaFootPlacementIkSolver* (*)(hkaFootPlacementIkSolver*, std::uint32_t);
+		inline static constexpr REL::ID DeletingDestructorID{ 56578 };  // Deleting destructor, SE 0x9C2FF0
+
+		void DoFootPlacement(const Input& a_input, Output& a_output, hkaPose& a_pose);
+#endif
 
 		// members
 		Setup        setup;                         // 10

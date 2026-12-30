@@ -17,6 +17,8 @@ namespace RE
 		BSSpeedSamplerModifier& operator=(const BSSpeedSamplerModifier&) = delete;
 		~BSSpeedSamplerModifier() override;  // 00
 
+		void Update(const hkbContext& a_context, float a_timestep) override;  // 05 - SE 0xADD430
+
 		std::int32_t state;      // 50
 		float        direction;  // 54
 		float        goalSpeed;  // 58

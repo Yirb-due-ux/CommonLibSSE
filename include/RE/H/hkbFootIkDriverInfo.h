@@ -5,6 +5,9 @@
 #include "RE/H/hkReferencedObject.h"
 #include "RE/H/hkVector4.h"
 
+#include <cstddef>
+#include <span>
+
 namespace RE
 {
 	class hkbFootIkDriverInfo : public hkReferencedObject
@@ -12,6 +15,10 @@ namespace RE
 	public:
 		inline static constexpr auto RTTI = RTTI_hkbFootIkDriverInfo;
 		inline static constexpr auto VTABLE = VTABLE_hkbFootIkDriverInfo;
+
+#ifndef SKYRIM_SUPPORT_AE
+		class Borrowed;
+#endif
 
 		struct alignas(0x10) Leg
 		{
@@ -77,4 +84,24 @@ namespace RE
 	static_assert(offsetof(hkbFootIkDriverInfo, useCharacterUpVector) == 0x41);
 	static_assert(offsetof(hkbFootIkDriverInfo, isQuadrupedNarrow) == 0x42);
 	static_assert(sizeof(hkbFootIkDriverInfo) == 0x48);
+
+#ifndef SKYRIM_SUPPORT_AE
+	// The caller supplies initialized leg records and keeps them live through this object's lifetime.
+	class hkbFootIkDriverInfo::Borrowed
+	{
+	public:
+		Borrowed(const hkbFootIkDriverInfo& a_source, std::span<Leg> a_legs);
+		~Borrowed();
+		Borrowed(const Borrowed&) = delete;
+		Borrowed& operator=(const Borrowed&) = delete;
+		Borrowed(Borrowed&&) = delete;
+		Borrowed& operator=(Borrowed&&) = delete;
+
+		// Do not retain this object, replace the borrowed array or transfer a reference.
+		[[nodiscard]] hkbFootIkDriverInfo& Get() & noexcept;
+
+	private:
+		alignas(hkbFootIkDriverInfo) std::byte _storage[sizeof(hkbFootIkDriverInfo)]{};
+	};
+#endif
 }
